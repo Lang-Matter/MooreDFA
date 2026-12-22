@@ -1,0 +1,27 @@
+# Deterministic Moore epoch loop with self-recursion (input -> output per epoch)
+machine epoch_loop kind moore:
+  meta:
+    owner: colang
+    harness_family: moore
+    qual_target: objective-quality
+    description: "Deterministic self-recursive and multi-state epoch loop outputting at each step"
+  alphabet [start, step, audit_fail, audit_pass, complete]
+  outputs [idle, running_epoch, auditing, converged]
+  flow IDLE:
+    output idle
+    kind initial
+    match start -> LOOP execute trace
+  flow LOOP:
+    output running_epoch
+    loop step execute log
+    match audit_fail -> AUDIT execute trace
+    match complete -> DONE execute log
+  flow AUDIT:
+    output auditing
+    kind gate
+    pause [Bash]
+    loop audit_pass -> LOOP execute trace
+    match complete -> DONE execute log
+  flow DONE:
+    output converged
+    kind accept

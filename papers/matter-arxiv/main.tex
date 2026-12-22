@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  rulecolor=\color{black!20},
+  xleftmargin=0.6em,
+  xrightmargin=0.6em
+}
+
+\newtheorem{definition}{Definition}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{invariant}{Invariant}[section]
+
+\title{Matter Core and Moore Colang v0: Deterministic State-Machine Control, Portable Authoring, and Local-First Inspection for Agentic Harnesses}
+
+\author{
+  LangMatter Contributors
+  \and
+  Antigravity (Gemini Models used)
+  \and
+  DeepSeek (deepseek-v4.1-flash-1214:tee)
+  \and
+  Oh My OpenCode
+}
+
+\date{Draft Preprint --- Grounded in \texttt{origin/dev-feat} (\texttt{7fd8fc6}) --- December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Multi-agent coding workflows execute across heterogeneous vendor harnesses (including Turing, Antigravity, Claude Code, Codex, and OpenCode) whose ad hoc hook scripts, prompt-embedded state rules, and chat transcripts impede deterministic replay and cross-tool portability. This paper introduces \emph{Matter Framework}, \emph{Matter Core}, and \emph{Moore Colang v0} (\texttt{Agentic-Resources/moore-automata}), a local-first control plane and zero-dependency authoring compiler sitting between model prompts and tool execution. Matter Core models harness lifecycles using finite deterministic Moore transducers $(Q, \Sigma, \Gamma, \delta, \lambda, q_0)$ backed by 9 computational models, 77 canonical core objects, and a frozen three-metric quality catalog (\texttt{objective-quality}, \texttt{time-to-delivery}, \texttt{cost}). Moore Colang v0 (\texttt{@moore-automata/colang}, 775 lines of dependency-free TypeScript across six source files) defines a guardless, sendless, non-concurrent, single-machine grammar supporting deterministic epoch loops and self-recursion; it compiles fail-closed into canonical code-unit-sorted \texttt{.sm v0} JSON (\texttt{application/sm+json}) with pure-TypeScript SHA-256 content identity and graph liveness diagnostics. The local workbench (working technical name ``Moore Automaton,'' provisional) pairs a zero-left-sidebar, single-top-bar Hollow OpenCode 1--2 panel shell with seven-layer C4 drill-down, fork-and-replay verification, and three-layer SHA-256 state images under loopback-only 256-bit Bearer authentication, linear-time secret redaction, and local-only screenshot publishing (\texttt{MOORE\_PUBLISH=local}). On \texttt{origin/dev-feat} (\texttt{7fd8fc6}), executed Bun test suites record 24/24 passes for \texttt{packages/colang}, 31/31 passes for \texttt{packages/core-model}, 157/158 passes for \texttt{debugger-service} (one live-Chrome CDP test failing without an attached browser), and 159/168 passes across \texttt{packages/debugger} (four live-CDP and five host-layout hook tests failing). Local benchmark runs at commit \texttt{142709f} measure compile-plus-SHA-256 latency, linear secret-redaction scaling, SQLite state-image deduplication, and local loopback gate overhead; live cross-harness adapter fidelity and cost/time-to-delivery deltas remain explicitly open.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\input{sections/01-introduction}
+\input{sections/02-formal-core}
+\input{sections/03-moore-colang-v0}
+\input{sections/04-graph-debugger-c4}
+\input{sections/05-security-privacy-eval}
+\input{sections/06-related-work-and-open-tasks}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

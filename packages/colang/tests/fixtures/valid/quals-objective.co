@@ -1,0 +1,14 @@
+machine quals_objective kind moore:
+  meta:
+    qual_target: objective-quality
+    harness_family: codex
+  alphabet [start, finish]
+  outputs [idle, done]
+  flow IDLE:
+    output idle
+    kind initial
+    match start -> DONE execute log
+  flow DONE:
+    output done
+    kind accept
+    match finish -> IDLE execute trace

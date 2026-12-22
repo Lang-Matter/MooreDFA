@@ -1,0 +1,31 @@
+machine ralph_gate kind moore:
+  meta:
+    owner: resolver
+    c4_layer: 6
+    harness_family: opencode
+    qual_target: objective-quality
+    description: "Ralph verified loop with Bash and Edit pause gates"
+  alphabet [charter_ready, wip1_claimed, slice_complete, tests_ok, tests_fail, deliver_ready]
+  outputs [idle, active, paused, done]
+  flow IDEATE:
+    output idle
+    kind initial
+    match charter_ready -> SPEC_LOCK execute log
+  flow SPEC_LOCK:
+    output active
+    match wip1_claimed -> IMPLEMENT execute trace
+  flow IMPLEMENT:
+    output active
+    kind gate
+    pause [Bash, Edit]
+    match slice_complete -> VERIFY execute breakpoint
+  flow VERIFY:
+    output active
+    match tests_ok -> RALPH_GATE execute trace
+    match tests_fail -> IMPLEMENT execute trace
+  flow RALPH_GATE:
+    output paused
+    match deliver_ready -> DELIVER execute breakpoint
+  flow DELIVER:
+    output done
+    kind accept

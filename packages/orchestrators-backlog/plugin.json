@@ -1,0 +1,14 @@
+{
+  "name": "orchestrator-backlog",
+  "displayName": "Orchestrators & Backlog",
+  "version": "1.0.0",
+  "description": "Track orchestrators and subagents in a native side panel, keep a durable prompt and note backlog, tune review and spawn policies, and recover stalled agents — fully offline inside Antigravity.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show my orchestrator hierarchy and what each subagent is working on",
+    "Open my backlog so I can draft a follow-up for an agent",
+    "Check for stalled agents and walk me through recovery options"
+  ],
+  "author": "LangMatter Contributors",
+  "repository": "https://github.com/Agentic-Resources/moore-automata"
+}

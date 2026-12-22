@@ -1,0 +1,35 @@
+machine ralph_qa_gate kind moore:
+  meta:
+    owner: engineering
+    c4_layer: 3
+    harness_family: google
+    qual_target: objective-quality
+    provenance: "thread: checkout-release; linked_projects: web-app,api-service; session: release-orchestrator; subagents: builder/1:wip1_claimed:claude,qa-reviewer/2:tests_ok:google; targets: antigravity,claude,codex,opencode; min_score: 0.95"
+    description: "Iterative feature implementation and independent QA verification loop across web-app and api-service"
+  alphabet [charter_ready, wip1_claimed, slice_complete, tests_ok, tests_fail, qa_approved, qa_rejected]
+  outputs [idle, active, paused, done]
+  flow IDEATE:
+    output idle
+    kind initial
+    match charter_ready -> SPEC_LOCK execute log
+  flow SPEC_LOCK:
+    output active
+    match wip1_claimed -> IMPLEMENT execute trace
+  flow IMPLEMENT:
+    output active
+    kind gate
+    pause [Bash, Edit]
+    match slice_complete -> VERIFY execute breakpoint
+  flow VERIFY:
+    output active
+    match tests_ok -> QA_GATE execute trace
+    match tests_fail -> IMPLEMENT execute log
+  flow QA_GATE:
+    output paused
+    kind gate
+    pause [Write]
+    match qa_approved -> DELIVER execute log
+    match qa_rejected -> IMPLEMENT execute trace
+  flow DELIVER:
+    output done
+    kind accept

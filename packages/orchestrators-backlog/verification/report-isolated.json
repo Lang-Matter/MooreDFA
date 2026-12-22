@@ -1,0 +1,280 @@
+{
+  "startedAt": "2026-12-19T17:17:58.705Z",
+  "repoHead": "51b96afb08825fade7a1fea4a3c25217b86dcddf",
+  "repoBranch": "main",
+  "bundle": {
+    "dest": "<HOME>\\AppData\\Local\\Temp\\gobp-isolated-ghP7wU\\bundle\\gemini-orchestrator-backlog-plugin",
+    "files": [
+      "README.md",
+      "assets/logo.svg",
+      "bin/gobp-launcher.ps1",
+      "dist/app.html",
+      "dist/server.mjs",
+      "mcp_config.json",
+      "plugin.json",
+      "rules/AGENTS.md",
+      "skills/backlog/SKILL.md",
+      "skills/reply-agent/SKILL.md",
+      "skills/review-policy/SKILL.md",
+      "skills/stall-recovery/SKILL.md",
+      "skills/target-route/SKILL.md"
+    ],
+    "bytes": 1461061,
+    "appHtmlBytes": 460630,
+    "appHtmlSha256": "594af15cf5c0550c18213ae50d5dc935935c47f0f60151686968b4fcc61302c9",
+    "serverMjsBytes": 961477,
+    "serverMjsSha256": "8ddf4367e3781223c8c797195cee323994a4052a6abb75b97787b69362975af0",
+    "pluginJson": {
+      "name": "gemini-orchestrator-backlog-plugin",
+      "displayName": "Orchestrators & Backlog",
+      "version": "1.0.0",
+      "description": "Track orchestrators and subagents in a native side panel, keep a durable prompt and note backlog, tune review and spawn policies, and recover stalled agents — fully offline inside Antigravity.",
+      "logo": "assets/logo.svg",
+      "suggestedPrompts": [
+        "Show my orchestrator hierarchy and what each subagent is working on",
+        "Open my backlog so I can draft a follow-up for an agent",
+        "Check for stalled agents and walk me through recovery options"
+      ],
+      "author": "LangMatter Contributors",
+      "repository": "https://github.com/langmatter/antigravity-orchestrator-backlog-plugin"
+    },
+    "mcpConfig": {
+      "mcpServers": {
+        "gobp": {
+          "command": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            "${PLUGIN_ROOT}/bin/gobp-launcher.ps1",
+            "-DataDir",
+            "${PLUGIN_DATA}"
+          ],
+          "env": {
+            "DO_NOT_TRACK": "1"
+          }
+        }
+      }
+    },
+    "hasNodeModules": false,
+    "hasGit": false
+  },
+  "staged": {
+    "dest": "<HOME>\\AppData\\Local\\Temp\\opencode\\gobp-v1.0.0-release\\gemini-orchestrator-backlog-plugin",
+    "files": 13,
+    "bytes": 1461061
+  },
+  "host": {
+    "before": {
+      "<HOME>\\.gemini\\config\\config.json": {
+        "exists": true,
+        "files": 1,
+        "sha": "4158:1797690650361.6077"
+      },
+      "<HOME>\\.gemini\\config\\plugins": {
+        "exists": true,
+        "files": 1111,
+        "sha": "f7523add8c38b8f39e3fd3dbb59a6fceaa836ffc3d2bbe71b1b09b122dded252"
+      },
+      "<HOME>\\Projects\\OMDEV\\.agents\\plugins": {
+        "exists": true,
+        "files": 15,
+        "sha": "e75a56b2ea600b86269f1feded8e31c8a29b142dcb2abb590c80b65ab099227a"
+      }
+    },
+    "after": {
+      "<HOME>\\.gemini\\config\\config.json": {
+        "exists": true,
+        "files": 1,
+        "sha": "4158:1797690650361.6077"
+      },
+      "<HOME>\\.gemini\\config\\plugins": {
+        "exists": true,
+        "files": 1111,
+        "sha": "f7523add8c38b8f39e3fd3dbb59a6fceaa836ffc3d2bbe71b1b09b122dded252"
+      },
+      "<HOME>\\Projects\\OMDEV\\.agents\\plugins": {
+        "exists": true,
+        "files": 15,
+        "sha": "e75a56b2ea600b86269f1feded8e31c8a29b142dcb2abb590c80b65ab099227a"
+      }
+    },
+    "diff": {
+      "configJsonTouched": false,
+      "changed": []
+    }
+  },
+  "stdio": {
+    "initializeOk": true,
+    "serverInfo": {
+      "name": "gemini-orchestrator-backlog-plugin",
+      "version": "1.0.0"
+    },
+    "initMs": 1644,
+    "tools": {
+      "count": 20,
+      "missing": [],
+      "unexpected": []
+    },
+    "entrypoints": {
+      "open_agents_panel": {
+        "resourceUri": "ui://orchestrator-backlog/app.html",
+        "type": "aux_pane",
+        "title": "Agents",
+        "hideFloatingComposer": true,
+        "ok": true
+      },
+      "open_backlog_panel": {
+        "resourceUri": "ui://orchestrator-backlog/app.html",
+        "type": "aux_pane",
+        "title": "Backlog",
+        "hideFloatingComposer": true,
+        "ok": true
+      },
+      "open_review_policy_panel": {
+        "resourceUri": "ui://orchestrator-backlog/app.html",
+        "type": "aux_pane",
+        "title": "Review Policy",
+        "hideFloatingComposer": true,
+        "ok": true
+      },
+      "open_stalled_agents_panel": {
+        "resourceUri": "ui://orchestrator-backlog/app.html",
+        "type": "aux_pane",
+        "title": "Stalled Agents",
+        "hideFloatingComposer": true,
+        "ok": true
+      },
+      "open_orchestrator_panel": {
+        "resourceUri": "ui://orchestrator-backlog/app.html",
+        "type": "global",
+        "title": "Orchestrators & Backlog",
+        "ok": true
+      }
+    },
+    "uiResource": {
+      "mimeType": "text/html;profile=mcp-app",
+      "bytes": 460444,
+      "under1MiB": true,
+      "prefersBorder": false,
+      "csp": {
+        "connectDomains": [],
+        "resourceDomains": [],
+        "frameDomains": [],
+        "baseUriDomains": []
+      },
+      "cspEmpty": true
+    },
+    "corruptBacklog": {
+      "isError": true,
+      "text": "[{\"type\":\"text\",\"text\":\"Error: JSON Parse error: Unexpected token ','\"}]"
+    },
+    "corruptPolicy": {
+      "isError": true,
+      "text": "[{\"type\":\"text\",\"text\":\"Error: JSON Parse error: Unrecognized token '\\u0000'\"}]"
+    },
+    "openAgentsEmpty": {
+      "responded": true,
+      "isError": true,
+      "bytes": 99,
+      "preview": "[{\"type\":\"text\",\"text\":\"Error: JSON Parse error: Unexpected token ','\"}]"
+    },
+    "openBacklogEmpty": {
+      "responded": true,
+      "isError": true,
+      "bytes": 99,
+      "preview": "[{\"type\":\"text\",\"text\":\"Error: JSON Parse error: Unexpected token ','\"}]"
+    },
+    "openReviewPolicyEmpty": {
+      "responded": true,
+      "isError": true,
+      "bytes": 99,
+      "preview": "[{\"type\":\"text\",\"text\":\"Error: JSON Parse error: Unexpected token ','\"}]"
+    },
+    "openStalledEmpty": {
+      "responded": true,
+      "isError": true,
+      "bytes": 99,
+      "preview": "[{\"type\":\"text\",\"text\":\"Error: JSON Parse error: Unexpected token ','\"}]"
+    },
+    "invalidSessionId": {
+      "isError": true,
+      "text": "[{\"type\":\"text\",\"text\":\"MCP error -32602: Input validation error: Invalid arguments for tool open_agents_panel: Expected UUID format at sessionId\"}]"
+    },
+    "serverAliveAfterCorruptReads": true,
+    "corruptFilesUntouched": true,
+    "eofExit": {
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "ms": 101
+    },
+    "orphans": [],
+    "stderrTail": [],
+    "pass": true
+  },
+  "acp": {
+    "agyExe": "<HOME>\\AppData\\Local\\agy\\bin\\agy.exe",
+    "workspace": "<HOME>\\AppData\\Local\\Temp\\gobp-isolated-ghP7wU\\acp\\workspace",
+    "agyPid": 34464,
+    "initialize": {
+      "ok": true,
+      "ms": 463,
+      "agentInfo": {
+        "name": "Antigravity ACP Server",
+        "version": "1.6.1"
+      },
+      "error": null
+    },
+    "sessionNew": {
+      "ok": true,
+      "ms": 2617,
+      "hasSessionId": true,
+      "error": null
+    },
+    "prompt": {
+      "responded": true,
+      "stopReason": "end_turn",
+      "error": null,
+      "ms": 28043,
+      "mcpStarted": false,
+      "mcpProcesses": [
+        {
+          "name": "bun.exe",
+          "pid": 54348,
+          "cmd": "\"<HOME>\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Oven-sh.Bun_Microsoft.Winget.Source_8wekyb3d8bbwe\\bun-windows-x64\\bun.exe\" <HOME>\\AppData\\Local\\Temp\\gobp-isolated-ghP7wU\\acp\\workspace\\.agents\\plugins\\gemini-orchestrator-back"
+        }
+      ],
+      "agentText": "OK"
+    },
+    "agyAliveAfterPrompt": true,
+    "shutdown": {
+      "graceful": true,
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "ms": 28745
+      },
+      "waitMs": 804
+    },
+    "orphansAfterShutdown": [],
+    "log": {
+      "bytes": 784,
+      "panics": [],
+      "pluginMentions": []
+    },
+    "stderrTail": [],
+    "notificationMethods": [
+      "session/update"
+    ],
+    "pass": true
+  },
+  "pass": true,
+  "notes": [],
+  "sandboxRoot": "<HOME>\\AppData\\Local\\Temp\\gobp-isolated-ghP7wU",
+  "sandboxRemoved": true,
+  "finishedAt": "2026-12-19T17:18:38.075Z"
+}

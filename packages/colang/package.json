@@ -1,0 +1,14 @@
+{
+  "name": "@moore-automata/colang",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency, pure TypeScript/Bun compiler for Pruned Moore Colang v0 (.co) to canonical .sm v0 JSON.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test tests",
+    "check": "bun build src/index.ts --target=bun --outfile=./.check.js && rm -f ./.check.js"
+  }
+}

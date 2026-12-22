@@ -1,0 +1,108 @@
+{
+  "sm": "0.1",
+  "name": "ralph-qa-gate",
+  "description": "Iterative feature implementation and independent QA verification loop across web-app and api-service with Bash/Edit review gates.",
+  "machineKind": "moore",
+  "initialState": "IDEATE",
+  "events": [
+    "charter_ready",
+    "wip1_claimed",
+    "slice_complete",
+    "tests_ok",
+    "tests_fail",
+    "qa_approved",
+    "qa_rejected"
+  ],
+  "states": [
+    {
+      "id": "IDEATE",
+      "kind": "initial",
+      "output": "idle",
+      "label": "Ideate",
+      "description": "Draft product acceptance criteria and API contracts."
+    },
+    {
+      "id": "SPEC_LOCK",
+      "kind": "normal",
+      "output": "active",
+      "label": "Spec Lock",
+      "description": "Lock deterministic scope and service file ownership."
+    },
+    {
+      "id": "IMPLEMENT",
+      "kind": "normal",
+      "output": "active",
+      "label": "Implement",
+      "description": "Gated implementation state reviewing Bash and Edit tool calls."
+    },
+    {
+      "id": "VERIFY",
+      "kind": "normal",
+      "output": "active",
+      "label": "Verify",
+      "description": "Run unit, integration, and accessibility test suites."
+    },
+    {
+      "id": "QA_GATE",
+      "kind": "normal",
+      "output": "paused",
+      "label": "QA Gate",
+      "description": "Independent security and code quality review checkpoint."
+    },
+    {
+      "id": "DELIVER",
+      "kind": "accept",
+      "output": "done",
+      "label": "Deliver",
+      "description": "All verification gates green and release artifact signed."
+    }
+  ],
+  "transitions": [
+    { "from": "IDEATE", "to": "SPEC_LOCK", "event": "charter_ready", "action": "log" },
+    { "from": "SPEC_LOCK", "to": "IMPLEMENT", "event": "wip1_claimed", "action": "trace" },
+    { "from": "IMPLEMENT", "to": "VERIFY", "event": "slice_complete", "action": "breakpoint" },
+    { "from": "VERIFY", "to": "QA_GATE", "event": "tests_ok", "action": "trace" },
+    { "from": "VERIFY", "to": "IMPLEMENT", "event": "tests_fail", "action": "log" },
+    { "from": "QA_GATE", "to": "DELIVER", "event": "qa_approved", "action": "log" },
+    { "from": "QA_GATE", "to": "IMPLEMENT", "event": "qa_rejected", "action": "trace" }
+  ],
+  "extensions": {
+    "moore": {
+      "thread": {
+        "id": "checkout-release",
+        "linkedProjects": ["web-app", "api-service"]
+      },
+      "session": {
+        "id": "release-orchestrator",
+        "depth": 0,
+        "isOrchestrator": true,
+        "harness": "antigravity",
+        "stealth": false,
+        "subagents": [
+          { "role": "builder", "depth": 1, "trigger": "wip1_claimed", "harness": "claude" },
+          { "role": "qa-reviewer", "depth": 2, "trigger": "tests_ok", "harness": "antigravity" }
+        ]
+      },
+      "targets": ["antigravity", "claude", "codex", "opencode"],
+      "stateMeta": {
+        "IDEATE": { "runtimeKind": "initial", "breakpointTools": [], "costUsd": 0.01, "latencyMs": 180 },
+        "SPEC_LOCK": { "runtimeKind": "normal", "breakpointTools": [], "costUsd": 0.015, "latencyMs": 220 },
+        "IMPLEMENT": { "runtimeKind": "gate", "breakpointTools": ["Bash", "Edit"], "costUsd": 0.06, "latencyMs": 950 },
+        "VERIFY": { "runtimeKind": "normal", "breakpointTools": [], "costUsd": 0.03, "latencyMs": 600 },
+        "QA_GATE": { "runtimeKind": "gate", "breakpointTools": ["Write"], "costUsd": 0.04, "latencyMs": 700 },
+        "DELIVER": { "runtimeKind": "accept", "breakpointTools": [], "costUsd": 0.005, "latencyMs": 120 }
+      },
+      "quals": [
+        { "id": "objective-quality", "minScore": 0.95 },
+        { "id": "cost", "maxCostUsd": 0.35 },
+        { "id": "time-to-delivery", "maxMs": 6000 }
+      ],
+      "c4": {
+        "context": "antigravity",
+        "layer": 3,
+        "thread": "checkout-release",
+        "session": "release-orchestrator"
+      }
+    }
+  }
+}

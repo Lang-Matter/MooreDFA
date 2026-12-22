@@ -1,0 +1,30 @@
+machine zero_llm_guardrail kind moore:
+  meta:
+    owner: guardrails
+    harness_family: moore
+    qual_target: objective-quality
+    provenance: "deterministic guardrail with zero LLM calls"
+  alphabet [pre_tool_use, command_chain, permission_ok, permission_denied, post_tool_use, session_idle]
+  outputs [guarding, paused, allowed, denied]
+  flow GUARD_READY:
+    output guarding
+    kind initial
+    match pre_tool_use -> INSPECT_TOOL execute trace
+  flow INSPECT_TOOL:
+    output guarding
+    match command_chain -> PAUSED execute breakpoint
+    match permission_ok -> ALLOWED execute trace
+    match permission_denied -> DENIED execute log
+  flow PAUSED:
+    output paused
+    kind gate
+    pause [Bash, Edit]
+    match post_tool_use -> GUARD_READY execute log
+  flow ALLOWED:
+    output allowed
+    kind accept
+    match session_idle -> GUARD_READY execute log
+  flow DENIED:
+    output denied
+    kind error
+    match session_idle -> GUARD_READY execute log

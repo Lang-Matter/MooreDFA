@@ -1,0 +1,9 @@
+{
+  "name": "@moore-automata/desktop-panel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Moore Automata native side panel for OpenCode Desktop (Rune): single Hollow Shell embed, canvas-stage quick link, harness attach, and theme toggle.",
+  "scripts": {
+    "verify": "bun verify.mjs"
+  }
+}

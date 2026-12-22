@@ -1,0 +1,8 @@
+#:schema ../plugin.schema.json
+id = "orchestrator-backlog"
+name = "Orchestrators & Backlog"
+version = "1.0.0"
+contract = "1.22"
+description = "Native OpenCode Desktop (Rune) side panel for the orchestrator hierarchy, backlog, review policy, and stalled agents."
+capabilities = ["network"]
+entry = "init.js"

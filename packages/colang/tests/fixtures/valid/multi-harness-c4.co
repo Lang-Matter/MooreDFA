@@ -1,0 +1,22 @@
+machine multi_harness_c4 kind moore:
+  meta:
+    owner: moore
+    c4_layer: 6
+    harness_family: google
+    qual_target: objective-quality
+    provenance: "trigger: subagent_start; linked_projects: thread-alpha"
+    description: "C4 and harness metadata without on* keys"
+  alphabet [subagent_start, subagent_stop, session_idle]
+  outputs [idle, running, done]
+  flow IDLE:
+    output idle
+    kind initial
+    match subagent_start -> RUNNING execute trace
+  flow RUNNING:
+    output running
+    match subagent_stop -> IDLE execute trace
+    match session_idle -> DONE execute log
+  flow DONE:
+    output done
+    kind accept
+    match subagent_start -> RUNNING execute trace

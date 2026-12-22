@@ -1,0 +1,54 @@
+\section{Moore Colang v0}
+\label{sec:colang}
+
+Moore Colang v0 (\texttt{@moore-automata/colang}, \texttt{packages/colang}) is a pure, synchronous, zero-dependency TypeScript/Bun compiler that translates human- and agent-authored \texttt{.co} programs into canonical \texttt{.sm v0} JSON (\texttt{application/sm+json}, \texttt{sm: "0.1"}). Its \texttt{package.json} declares no runtime dependencies, and its entire compiler implementation spans 775 lines across six source files: \texttt{types.ts} (76 lines), \texttt{lexer.ts} (126), \texttt{parser.ts} (230), \texttt{verify.ts} (142), \texttt{emit-sm.ts} (119), and \texttt{index.ts} (82). The package originates in syntax from NVIDIA NeMo Guardrails' Colang (Apache-2.0) \cite{nemo2023guardrails} without bundling Python code, model weights, or upstream binaries.
+
+\subsection{Grammar and guardless, sendless restrictions}
+Every \texttt{.co} source file defines exactly one Moore machine using 2- or 4-space indentation (tabs are rejected). The EBNF grammar implemented by \texttt{packages/colang/src/parser.ts} and documented in \texttt{packages/colang/README.md} is:
+
+\begin{lstlisting}
+program       = machine_decl , EOF ;
+machine_decl  = "machine" , MACHINE_ID , [ "kind" , "moore" ] , ":" , NEWLINE
+              , INDENT , [ meta_block ] , alphabet_decl , outputs_decl
+              , state_block , { state_block } , DEDENT ;
+meta_block    = "meta" , ":" , NEWLINE , INDENT , { meta_kv } , DEDENT ;
+meta_kv       = ( "owner" | "c4_layer" | "harness_family" | "qual_target"
+                | "provenance" | "description" ) , ":" , ( WORD | STRING ) , NEWLINE ;
+alphabet_decl = "alphabet" , "[" , EVENT_TOK , { "," , EVENT_TOK } , "]" , NEWLINE ;
+outputs_decl  = "outputs" , "[" , OUT_TOK , { "," , OUT_TOK } , "]" , NEWLINE ;
+state_block   = ( "flow" | "state" ) , STATE_ID , ":" , NEWLINE , INDENT
+              , "output" , OUT_TOK , NEWLINE
+              , [ "kind" , ( "initial" | "normal" | "gate" | "accept" | "error" ) , NEWLINE ]
+              , [ "pause" , "[" , TOOL_ID , { "," , TOOL_ID } , "]" , NEWLINE ]
+              , { match_edge } , DEDENT ;
+match_edge    = ( "match" , EVENT_TOK , "->" , STATE_ID | "loop" , EVENT_TOK , [ "->" , STATE_ID ] )
+              , [ "execute" , ( "none" | "log" | "trace" | "breakpoint" ) ] , NEWLINE ;
+\end{lstlisting}
+
+Three syntactic and semantic prohibitions enforce static decidability and eliminate implicit side effects:
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Guardless (\texttt{GUARD\_CATALOG} unused).} The lexer rejects variables (\texttt{\$...}), expressions/comparisons (\texttt{=}, \texttt{!=}, \texttt{<}, \texttt{>}), decorators (\texttt{@...}), and the generation operator (\texttt{...}) with \texttt{E\_COLANG\_V1\_AMBIGUOUS}. The parser rejects \texttt{if}, \texttt{elif}, \texttt{else}, \texttt{when}, \texttt{guard}, \texttt{guards}, \texttt{cond}, \texttt{var}, \texttt{let}, \texttt{const}, and \texttt{global}. All branching depends strictly on discrete symbols declared in \texttt{alphabet [...]}.
+  \item \textbf{Sendless.} Keywords \texttt{send}, \texttt{emit}, \texttt{dispatch}, \texttt{raise}, and \texttt{trigger} are forbidden. States declare only Moore outputs \texttt{output <gamma>} belonging to \texttt{outputs [...]}.
+  \item \textbf{Single-machine, non-concurrent, non-Turing.} Multiple \texttt{machine} blocks in one file, concurrency keywords (\texttt{parallel}, \texttt{concurrent}, \texttt{activate}, \texttt{deactivate}, \texttt{spawn}, \texttt{fork}, \texttt{await}), Colang~1.0 definitions (\texttt{define}), Turing loop keywords (\texttt{while}, \texttt{for}, \texttt{repeat}, \texttt{use}, \texttt{until}, \texttt{break}, \texttt{continue}), and \texttt{import} are rejected at compile time. Edge actions use a closed four-member allowlist (\texttt{none}, \texttt{log}, \texttt{trace}, \texttt{breakpoint}); \texttt{mutate} is rejected.
+\end{itemize}
+
+Metadata inside \texttt{meta:} is restricted to six keys: \texttt{owner}, \texttt{c4\_layer} (integer \texttt{1..7}), \texttt{harness\_family} (\texttt{google}, \texttt{anthropic}, \texttt{codex}, \texttt{opencode}, \texttt{moore}), \texttt{qual\_target} (hyphenated \texttt{QUAL\_CATALOG} identifiers), \texttt{provenance}, and \texttt{description}. Each \texttt{flow} or \texttt{state} block declares one explicit state $q \in Q$ and one required non-empty output $\lambda(q) \in \Gamma$.
+
+\subsection{Epoch loops, self-recursion, and graph diagnostics}
+Iterative workflows are expressed without mutable variables using cycle back-edges (\texttt{match ev -> PREV}) and self-recursive transitions (\texttt{match ev -> SAME} or shorthand \texttt{loop ev [execute action]} targeting the owning state). \texttt{stepSmEpochs} and \texttt{runColangEpochs} (\texttt{packages/colang/src/index.ts}) evaluate an input array of length at most \texttt{MAX\_EPOCH\_STEPS = 1024} starting from \texttt{document.initialState}, recording \texttt{outputs = [$\lambda(q_0), \lambda(q_1), \ldots$]}, \texttt{selfRecursive} flags, and \texttt{accepted} booleans for each epoch. Missing transitions fail closed with \texttt{E\_SYNTAX}.
+
+During compilation, \texttt{computeDiagnostics} (\texttt{packages/colang/src/verify.ts}) computes seven structural properties via forward BFS from $q_0$, reverse BFS from accepting states $F$, and DFS cycle checks:
+\begin{itemize}[leftmargin=1.4em]
+  \item \texttt{unreachableStates}: states not reachable from $q_0$; \texttt{allReachable} is true iff this set is empty.
+  \item \texttt{sinkStates}: reachable non-\texttt{accept} states with out-degree zero; \texttt{deadlockFree} is true iff empty.
+  \item \texttt{selfLoops}: reachable states containing an edge $q \to q$.
+  \item \texttt{productiveCycles}: reachable states on a cycle within the set that can still reach an \texttt{accept} state (or within all reachable states if $F = \emptyset$).
+  \item \texttt{livelockCycles}: reachable states unable to reach any \texttt{accept} state that lie on a cycle confined to that trapped set (empty when $F = \emptyset$).
+\end{itemize}
+
+\subsection{Canonical \texttt{.sm v0} emission, SHA-256 identity, and resource caps}
+\texttt{verifyColang} requires exactly one \texttt{initial} state, declared event and output membership, valid breakpoint tool IDs from \texttt{BREAKPOINT\_TOOL\_CATALOG}, and unique \texttt{(state, event)} keys (rejecting duplicates with \texttt{E\_NONDETERMINISTIC\_EDGE}). \texttt{emitSmDocument} (\texttt{packages/colang/src/emit-sm.ts}) maps \texttt{gate} and \texttt{error} kinds to \texttt{normal} in the base \texttt{.sm v0} state array while preserving original kinds and \texttt{pause} tool lists under \texttt{extensions.moore.stateMeta}.
+
+\texttt{canonicalSmText} serializes compact JSON with arrays and object keys sorted by JavaScript UTF-16 code-unit comparison (\texttt{a < b ? -1 : a > b ? 1 : 0}); this deterministic representation is \emph{not} claimed to implement full RFC~8785 number normalization, though strings and sorted keys match \texttt{packages/debugger/debugger-service/src/sm-filetype.ts} byte-for-byte in parity tests. \texttt{sha256Hex} computes a pure-TypeScript FIPS~180-4 SHA-256 digest \cite{fips1804sha} over the canonical string to produce \texttt{identity} without importing \texttt{node:crypto}, preserving browser compatibility.
+
+All compiler failures report one of ten codes: \texttt{E\_SYNTAX}, \texttt{E\_SIZE\_CAP}, \texttt{E\_TURING\_LOOP}, \texttt{E\_COLANG\_V1\_AMBIGUOUS}, \texttt{E\_FORBIDDEN\_EXEC}, \texttt{E\_INVALID\_META}, \texttt{E\_MOORE\_OUTPUT\_MISSING}, \texttt{E\_OUTPUT\_UNDECLARED}, \texttt{E\_NONDETERMINISTIC\_EDGE}, and \texttt{E\_SM\_VALIDATION}. Enforced caps in \texttt{types.ts} are \texttt{MAX\_COLANG\_BYTES = 262\_144}, \texttt{MAX\_COLANG\_STATES = 256}, \texttt{MAX\_COLANG\_TRANSITIONS = 2048}, \texttt{MAX\_INDENT\_DEPTH = 4}, \texttt{MAX\_NAME\_LENGTH = 200}, \texttt{MAX\_OUTPUT\_LENGTH = 256}, \texttt{MAX\_EVENT\_LENGTH = 128}, \texttt{MAX\_STRING\_LENGTH = 4096}, \texttt{MAX\_ERRORS = 50}, and \texttt{MAX\_EPOCH\_STEPS = 1024}.

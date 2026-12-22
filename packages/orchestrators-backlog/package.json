@@ -1,0 +1,42 @@
+{
+  "name": "opencode-orchestrator-backlog-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline MCP App + loopback browser panel for inspecting orchestrator hierarchies and subagent proofs, managing a durable prompt/note backlog, tuning review and spawn policies, and recovering stalled agents. First-class OpenCode v2 support (SQLite session adapter, plugin, installer) with Antigravity compatibility preserved.",
+  "keywords": [
+    "opencode",
+    "antigravity",
+    "mcp-app",
+    "mcp",
+    "plugin",
+    "orchestrator",
+    "subagents",
+    "backlog",
+    "review-policy",
+    "stall-detection",
+    "offline"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Agentic-Resources/moore-automata"
+  },
+  "scripts": {
+    "build": "bun scripts/build.mjs",
+    "typecheck": "bun x tsc --noEmit",
+    "test": "bun test",
+    "smoke:opencode": "bun verification/verify-opencode.mjs",
+    "verify": "bun run typecheck && bun run build && bun test",
+    "verify:opencode": "bun run typecheck && bun run build && bun test && bun run smoke:opencode",
+    "install:opencode": "bun scripts/install-opencode.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}

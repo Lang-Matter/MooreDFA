@@ -1,0 +1,66 @@
+{
+  "sm": "0.1",
+  "name": "forking-ab-hypothesis",
+  "description": "Database query and cache A/B optimization workflow: freeze baseline snapshot, fork Candidate A (Redis read-through) vs Candidate B (Postgres covering index), verify SHA-256 replay, and promote winner.",
+  "machineKind": "moore",
+  "initialState": "BASELINE_READY",
+  "events": [
+    "freeze_checkpoint",
+    "try_strategy_a",
+    "try_strategy_b",
+    "replay_verified",
+    "branch_failed",
+    "promote_winner"
+  ],
+  "states": [
+    { "id": "BASELINE_READY", "kind": "initial", "output": "idle", "label": "Baseline Benchmark Ready" },
+    { "id": "SNAPSHOT_FROZEN", "kind": "normal", "output": "paused", "label": "Baseline Snapshot Frozen" },
+    { "id": "CANDIDATE_A_FAST", "kind": "normal", "output": "active", "label": "Candidate A (Redis Cache)" },
+    { "id": "CANDIDATE_B_STRICT", "kind": "normal", "output": "active", "label": "Candidate B (Covering Index)" },
+    { "id": "REPLAY_HASH_VERIFIED", "kind": "normal", "output": "passing", "label": "Benchmark Replay Verified" },
+    { "id": "HYPOTHESIS_REJECTED", "kind": "normal", "output": "failing", "label": "Candidate Rejected" },
+    { "id": "WINNER_PROMOTED", "kind": "accept", "output": "done", "label": "Winning Strategy Promoted" }
+  ],
+  "transitions": [
+    { "from": "BASELINE_READY", "to": "SNAPSHOT_FROZEN", "event": "freeze_checkpoint", "action": "log" },
+    { "from": "SNAPSHOT_FROZEN", "to": "CANDIDATE_A_FAST", "event": "try_strategy_a", "action": "trace" },
+    { "from": "SNAPSHOT_FROZEN", "to": "CANDIDATE_B_STRICT", "event": "try_strategy_b", "action": "trace" },
+    { "from": "CANDIDATE_A_FAST", "to": "REPLAY_HASH_VERIFIED", "event": "replay_verified", "action": "log" },
+    { "from": "CANDIDATE_A_FAST", "to": "HYPOTHESIS_REJECTED", "event": "branch_failed", "action": "log" },
+    { "from": "CANDIDATE_B_STRICT", "to": "REPLAY_HASH_VERIFIED", "event": "replay_verified", "action": "log" },
+    { "from": "CANDIDATE_B_STRICT", "to": "HYPOTHESIS_REJECTED", "event": "branch_failed", "action": "log" },
+    { "from": "HYPOTHESIS_REJECTED", "to": "SNAPSHOT_FROZEN", "event": "freeze_checkpoint", "action": "trace" },
+    { "from": "REPLAY_HASH_VERIFIED", "to": "WINNER_PROMOTED", "event": "promote_winner", "action": "log" }
+  ],
+  "extensions": {
+    "moore": {
+      "thread": { "id": "query-optimization", "linkedProjects": ["api-service", "db-migrations"] },
+      "session": {
+        "id": "perf-orchestrator",
+        "depth": 0,
+        "isOrchestrator": true,
+        "harness": "antigravity",
+        "stealth": false,
+        "subagents": [
+          { "role": "cache-engineer", "depth": 1, "trigger": "try_strategy_a", "harness": "claude" },
+          { "role": "sql-tuning-engineer", "depth": 1, "trigger": "try_strategy_b", "harness": "codex" }
+        ]
+      },
+      "targets": ["antigravity", "claude", "codex", "opencode"],
+      "stateMeta": {
+        "BASELINE_READY": { "runtimeKind": "initial", "breakpointTools": [], "costUsd": 0.005, "latencyMs": 80 },
+        "SNAPSHOT_FROZEN": { "runtimeKind": "gate", "breakpointTools": ["Bash"], "costUsd": 0.01, "latencyMs": 110 },
+        "CANDIDATE_A_FAST": { "runtimeKind": "normal", "breakpointTools": [], "costUsd": 0.025, "latencyMs": 210 },
+        "CANDIDATE_B_STRICT": { "runtimeKind": "normal", "breakpointTools": [], "costUsd": 0.045, "latencyMs": 480 },
+        "REPLAY_HASH_VERIFIED": { "runtimeKind": "normal", "breakpointTools": [], "costUsd": 0.01, "latencyMs": 95 },
+        "HYPOTHESIS_REJECTED": { "runtimeKind": "error", "breakpointTools": [], "costUsd": 0.02, "latencyMs": 150 },
+        "WINNER_PROMOTED": { "runtimeKind": "accept", "breakpointTools": [], "costUsd": 0.005, "latencyMs": 60 }
+      },
+      "quals": [
+        { "id": "objective-quality", "minScore": 0.95 },
+        { "id": "cost", "maxCostUsd": 0.25 },
+        { "id": "time-to-delivery", "maxMs": 3000 }
+      ]
+    }
+  }
+}

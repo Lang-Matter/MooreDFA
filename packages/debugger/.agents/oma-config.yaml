@@ -1,0 +1,29 @@
+language: en
+telemetry: false
+model_preset: auto
+providers:
+  code_intelligence: serena
+  web: native
+  semantic_memory: none
+serena_reaper:
+  enabled: true
+  policy: lru
+  keepWarm: 2
+  idleMinutes: 10
+scm:
+  conventional_commits: true
+  branching_strategy: github-flow
+  require_pr_for_default_branch: true
+  co_author:
+    enabled: false
+  forbidden_patterns:
+    - "*.env"
+    - "*.env.*"
+    - "*.sqlite"
+    - "*.sqlite-wal"
+    - "*.sqlite-shm"
+    - ".local-kit/**"
+  allowed_exceptions:
+    - "*.example"
+    - "*.sample"
+    - "*.template"

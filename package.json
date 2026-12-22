@@ -1,0 +1,39 @@
+{
+  "name": "moore-automata",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Moore Automata monorepo: state-machine control plane, debugger, workbench, harness plugins, and shared provisioning core.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Agentic-Resources/moore-automata"
+  },
+  "scripts": {
+    "test": "bun run test:installer && bun run test:core && bun run test:orchestrators && bun run test:debugger && bun run test:plugin && bun run test:mount",
+    "test:installer": "bun test packages/installer-core/tests",
+    "test:core": "bun test packages/core-model/tests",
+    "test:orchestrators": "bun test packages/orchestrators-backlog/tests --path-ignore-patterns=\"**/rune-gui-bridge.test.ts\"",
+    "test:debugger": "bun test packages/debugger/debugger-service/tests --path-ignore-patterns=\"**/cdp-visual-diff.test.ts\" --path-ignore-patterns=\"**/debugger-service.test.ts\" --path-ignore-patterns=\"**/omc-feature-bridge.test.ts\" --path-ignore-patterns=\"**/tracks-234.test.ts\"",
+    "test:plugin": "bun --cwd packages/plugin test",
+    "test:mount": "bun test dev/mount/terminal-attach/tests dev/mount/window-stream/tests",
+    "test:versions": "bun scripts/sync-versions.mjs --check",
+    "test:hygiene": "bun scripts/hygiene-scan.mjs",
+    "test:formal-docs": "bun scripts/verify-formal-docs.mjs --check",
+    "check:core": "bun --cwd packages/core-model run check",
+    "typecheck:orchestrators": "bun --cwd packages/orchestrators-backlog run typecheck",
+    "verify:desktop-panel": "bun packages/desktop-panel/verify.mjs",
+    "check:windows-hide": "bun scripts/ci/check-windows-hide.mjs",
+    "check": "bun run test:versions && bun run test:hygiene && bun run test:formal-docs && bun run check:core && bun run typecheck:orchestrators && bun run verify:desktop-panel && bun run check:windows-hide",
+    "demo": "bun scripts/demo.mjs",
+    "demo:discovery": "bun packages/debugger/debugger-service/scripts/discover-harnesses.ts"
+  },
+  "workspaces": [
+    "packages/installer-core",
+    "packages/core-model",
+    "packages/debugger/debugger-service",
+    "packages/plugin",
+    "packages/orchestrators-backlog",
+    "packages/desktop-panel",
+    "dev/mount/terminal-attach"
+  ]
+}

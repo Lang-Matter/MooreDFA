@@ -1,0 +1,10 @@
+machine bad_execute kind moore:
+  alphabet [go]
+  outputs [idle, done]
+  flow IDLE:
+    output idle
+    kind initial
+    match go -> DONE execute command
+  flow DONE:
+    output done
+    kind accept

@@ -1,0 +1,22 @@
+{
+  "name": "@moore-automata/core-model",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Canonical computational-theory object catalog, harness capability matrix, and enumerated authoring options for Moore Automata.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./core-objects": "./src/core-objects.ts",
+    "./harness-capabilities": "./src/harness-capabilities.ts",
+    "./mailbox": "./src/mailbox.ts",
+    "./mailbox-bridge": "./src/mailbox-bridge.ts",
+    "./options": "./src/options.ts",
+    "./redact-secrets": "./src/redact-secrets.ts",
+    "./tool-pair-guard": "./src/tool-pair-guard.ts",
+    "./permission-evaluator": "./src/permission-evaluator.ts"
+  },
+  "scripts": {
+    "test": "bun test tests",
+    "check": "bun build src/index.ts --target=bun --outfile=./.check.js && rm -f ./.check.js"
+  }
+}

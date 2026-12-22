@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moore Automaton &amp; Agentic Harness Debugger</title>
+  <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+  <script src="/assets/bootstrap.js"></script>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/hollow-shell.css">
+</head>
+<body>
+  <a class="hs-skip-link" href="#main-content">Skip to main content</a>
+  <header class="topbar" data-testid="topbar">
+    <div class="brand-cluster">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="22" height="22" focusable="false">
+          <circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <circle cx="14" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+          <circle cx="14" cy="14" r="2.2" fill="currentColor"></circle>
+        </svg>
+      </span>
+      <div class="brand-copy">
+        <h1 class="brand-title">Moore Automaton</h1>
+        <span class="brand-subtitle">Agentic Harness Debugger</span>
+      </div>
+    </div>
+
+    <div class="status-cluster" aria-live="polite">
+      <span class="status-pill state-pill" id="active-state-pill" data-testid="active-state-pill">State: —</span>
+      <span class="status-pill mono-pill" id="step-counter" data-testid="step-counter">Step 0</span>
+      <span class="status-pill freeze-pill" id="frozen-badge" data-testid="frozen-badge">Live</span>
+    </div>
+
+    <nav class="control-cluster" aria-label="Execution controls">
+      <button type="button" class="btn btn-primary" id="btn-step" data-testid="btn-step" title="Step Forward (Space)">Step <kbd>Space</kbd></button>
+      <button type="button" class="btn" id="btn-step-back" data-testid="btn-step-back" title="Step Back">Back</button>
+      <button type="button" class="btn" id="btn-freeze" data-testid="btn-freeze" title="Freeze or Resume (F)">Freeze <kbd>F</kbd></button>
+      <button type="button" class="btn" id="btn-reset" data-testid="btn-reset" title="Reset to Step 0 (R)">Reset <kbd>R</kbd></button>
+      <button type="button" class="btn" id="btn-theme" data-testid="btn-theme" title="Toggle Dark/Light Theme (T)">Theme <kbd>T</kbd></button>
+      <button type="button" class="btn" id="btn-cmdk" data-testid="btn-cmdk" title="Command Palette (Ctrl+K)">⌘K</button>
+      <button type="button" class="btn btn-icon-svg" id="btn-icon-record" data-testid="btn-icon-record" data-icon="record" title="Record / Stop Recording (Alt+Shift+R)" aria-label="Record" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5"></circle><circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"></circle></svg></button>
+      <button type="button" class="btn btn-icon-svg" id="btn-icon-pause" data-testid="btn-icon-pause" data-icon="pause" title="Pause / Freeze active automaton (Alt+Shift+P)" aria-label="Pause"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="5.75" y1="3.25" x2="5.75" y2="12.75"></line><line x1="10.25" y1="3.25" x2="10.25" y2="12.75"></line></svg></button>
+      <button type="button" class="btn btn-icon-svg" id="btn-icon-debug" data-testid="btn-icon-debug" data-icon="debug" title="Open Debug Workbench (Alt+Shift+D)" aria-label="Debug"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" y1="2.5" x2="4" y2="13.5"></line><path d="M4 3.25h7.5L9.6 6.25l1.9 3H4"></path></svg></button>
+      <button type="button" class="btn btn-icon-svg" id="btn-icon-run" data-testid="btn-icon-run" data-icon="run" title="Run / Resume (Alt+Shift+Enter)" aria-label="Run"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 3.1 12.2 8l-7.7 4.9Z"></path></svg></button>
+    </nav>
+  </header>
+
+  <main class="workbench" id="main-content" tabindex="-1" data-testid="workbench">
+    <section class="panel canvas-panel" id="canvas-panel" data-testid="canvas-panel" aria-label="State Machine Automaton Canvas">
+      <div class="nl-author-bar" data-testid="nl-author-bar">
+        <div class="nl-header-row">
+          <select id="automaton-name" data-testid="automaton-name" aria-label="Automaton Name" class="input name-input"></select>
+          <span class="liveness-badge" id="liveness-badge" data-testid="liveness-badge">Deadlock-Free ✓</span>
+          <button type="button" class="btn btn-primary" id="btn-compile" data-testid="btn-compile">Compile Automaton</button>
+        </div>
+        <div class="preset-chips" id="preset-chips" data-testid="preset-chips" role="group" aria-label="Automaton presets"></div>
+        <div id="nl-input" data-testid="nl-input" class="nl-input" role="group" aria-label="Structured state machine definition" style="display:flex;flex-direction:column;gap:4px;height:auto;overflow:visible;padding:6px 8px">
+          <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">
+            <span class="dock-label">Machine</span>
+            <select id="struct-machine-kind" data-testid="struct-machine-kind" class="select" aria-label="Machine kind" style="width:auto;min-width:105px;flex:1 1 110px"></select>
+            <span class="dock-label">State</span>
+            <select id="struct-state" data-testid="struct-state" class="select" aria-label="State candidate" style="width:auto;min-width:105px;flex:1 1 110px"></select>
+            <select id="struct-kind" data-testid="struct-kind" class="select" aria-label="State kind" style="width:auto;min-width:105px;flex:1 1 110px"></select>
+            <select id="struct-output" data-testid="struct-output" class="select" aria-label="State output" style="width:auto;min-width:105px;flex:1 1 110px"></select>
+            <button type="button" class="btn btn-sm" id="btn-struct-add-state" data-testid="btn-struct-add-state">Add State</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">
+            <span class="dock-label">Transition</span>
+            <select id="struct-from" data-testid="struct-from" class="select" aria-label="From state" style="width:auto;min-width:105px;flex:1 1 110px"></select>
+            <select id="struct-to" data-testid="struct-to" class="select" aria-label="To state" style="width:auto;min-width:105px;flex:1 1 110px"></select>
+            <select id="struct-event" data-testid="struct-event" class="select" aria-label="Event" style="width:auto;min-width:105px;flex:1 1 110px"></select>
+            <select id="struct-guard" data-testid="struct-guard" class="select" aria-label="Guard" style="width:auto;min-width:105px;flex:1 1 110px"></select>
+            <button type="button" class="btn btn-sm" id="btn-struct-add-transition" data-testid="btn-struct-add-transition">Add Transition</button>
+          </div>
+          <div class="muted-text" id="structured-summary" data-testid="structured-summary">Structured definition: choose enumerated states, outputs, events and guards.</div>
+        </div>
+      </div>
+
+      <div class="canvas-toolbar" data-testid="canvas-toolbar">
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-sm" id="btn-add-state" data-testid="btn-add-state">+ Add State</button>
+          <button type="button" class="btn btn-sm" id="btn-connect-mode" data-testid="btn-connect-mode" aria-pressed="false">Connect Edge</button>
+          <button type="button" class="btn btn-sm" id="btn-canvas-style" data-testid="btn-canvas-style" aria-pressed="true">Colored Hatch</button>
+          <button type="button" class="btn btn-sm" id="btn-reset-layout" data-testid="btn-reset-layout">Auto Layout</button>
+        </div>
+        <div class="toolbar-group zoom-controls" role="group" aria-label="Graph zoom and pan controls" data-testid="zoom-controls">
+          <button type="button" class="btn btn-sm" id="btn-zoom-out" data-testid="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" class="btn btn-sm" id="btn-zoom-reset" data-testid="zoom-reset" aria-label="Reset zoom" title="Reset zoom">100%</button>
+          <button type="button" class="btn btn-sm" id="btn-zoom-in" data-testid="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+        </div>
+        <span class="toolbar-hint" id="canvas-hint">Drag nodes · Shift+Drag to wire · Click edge pill for BP</span>
+      </div>
+
+      <div class="svg-stage" id="svg-stage" data-testid="svg-stage" aria-label="Interactive Finite State Machine Diagram"></div>
+
+      <div class="stepper-dock" data-testid="stepper-dock">
+        <div class="dock-row">
+          <span class="dock-label">Outgoing Events</span>
+          <div class="chip-row" id="outgoing-chips" data-testid="outgoing-chips"></div>
+        </div>
+        <div class="dock-row">
+          <span class="dock-label">Time-Travel</span>
+          <div class="chip-row" id="time-travel-bar" data-testid="time-travel-bar"></div>
+        </div>
+      </div>
+
+      <div class="moore-tables-grid" data-testid="moore-tables">
+        <div class="subcard">
+          <div class="subcard-head">
+            <h2 class="subcard-title">Transition Table</h2>
+            <span class="subcard-hint">Click cell to step · Shift+Click to cycle target</span>
+          </div>
+          <div id="transition-table-wrap" data-testid="transition-table-wrap"></div>
+        </div>
+        <div class="subcard">
+          <div class="subcard-head">
+            <h2 class="subcard-title">Moore Output Table</h2>
+            <span class="subcard-hint">Present State → Present Output</span>
+          </div>
+          <div id="output-table-wrap" data-testid="output-table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel inspector-panel" id="inspector-panel" data-testid="inspector-panel" aria-label="Debugger Inspector Workbench">
+      <div class="tablist" role="tablist" aria-label="Inspector Tabs">
+        <button type="button" class="tab-btn" role="tab" id="tab-spec" data-testid="tab-spec" aria-selected="true" aria-controls="panel-spec" tabindex="0">Spec &amp; API</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-omc" data-testid="tab-omc" aria-selected="false" aria-controls="panel-omc" tabindex="-1">OMC Parity</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-debug" data-testid="tab-debug" aria-selected="false" aria-controls="panel-debug" tabindex="-1">Hooks &amp; BP</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-xray" data-testid="tab-xray" aria-selected="false" aria-controls="panel-xray" tabindex="-1">CDP X-Ray</button>
+      </div>
+
+      <div class="tab-body">
+        <div class="tabpanel" role="tabpanel" id="panel-spec" aria-labelledby="tab-spec" data-testid="panel-spec"></div>
+        <div class="tabpanel" role="tabpanel" id="panel-omc" aria-labelledby="tab-omc" data-testid="panel-omc" hidden></div>
+        <div class="tabpanel" role="tabpanel" id="panel-debug" aria-labelledby="tab-debug" data-testid="panel-debug" hidden></div>
+        <div class="tabpanel" role="tabpanel" id="panel-xray" aria-labelledby="tab-xray" data-testid="panel-xray" hidden>
+          <h2 class="sr-only">Live CDP Visual X-Ray Runner</h2>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="cmdk-dialog" class="modal-dialog" data-testid="cmdk-dialog" aria-label="Command Palette">
+    <div class="modal-head">
+      <label class="sr-only" for="cmdk-search">Search commands</label>
+      <input id="cmdk-search" data-testid="cmdk-search" class="input" type="search" placeholder="Type a command or preset…">
+      <button type="button" class="btn btn-sm" id="cmdk-close" data-testid="cmdk-close">Esc</button>
+    </div>
+    <div class="cmdk-list" id="cmdk-list" data-testid="cmdk-list"></div>
+  </dialog>
+
+  <dialog id="graph-dialog" class="modal-dialog" data-testid="graph-dialog" aria-label="Edit State Machine">
+    <form method="dialog" id="graph-dialog-form" class="modal-form">
+      <div class="modal-head">
+        <h2 class="subcard-title" id="graph-dialog-title">Add State</h2>
+        <button type="button" class="btn btn-sm" id="graph-dialog-cancel">Cancel</button>
+      </div>
+      <div id="graph-dialog-fields" class="modal-fields"></div>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary" id="graph-dialog-submit">Apply &amp; Compile</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast-region" id="toast-region" data-testid="toast-region" role="status" aria-live="polite"></div>
+  <script src="/assets/canvas-svg.js" defer></script>
+  <script src="/assets/hollow-canvas.js" defer></script>
+  <script src="/assets/app-tracks.js" defer></script>
+  <script src="/assets/app.js" defer></script>
+  <script src="/assets/hollow-shell.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workflow-automaton-studio.local/schemas/wire-contract.v1.json",
+  "title": "IDE <-> Debugger Microservice Federation Wire Contract v1",
+  "description": "Strict HTTP/JSON contract passed between service:ide (port 4128) and service:debugger (port 4129). Neither codebase may import source modules from the other.",
+  "type": "object",
+  "defs": {
+    "DevLoopPhase": {
+      "type": "string",
+      "enum": [
+        "IDEATE",
+        "SPEC_CONTRACT",
+        "IMPLEMENT_SLICE",
+        "DEBUGGER_PROBE",
+        "QA_TIER1_COACH",
+        "QA_TIER2_FAANG",
+        "QA_TIER3_FRONTIER",
+        "BENCHMARK_GATE",
+        "PARKED_FRONTIER",
+        "PROMOTED"
+      ]
+    },
+    "ReviewerTier": {
+      "type": "string",
+      "enum": ["tier1_coach", "tier2_faang_principal", "tier3_frontier_oracle"]
+    },
+    "HandoffTicket": {
+      "type": "object",
+      "required": ["handoffId", "loopId", "iteration", "fromService", "toService", "phase", "reason", "payload", "createdAt"],
+      "properties": {
+        "handoffId": { "type": "string" },
+        "loopId": { "type": "string" },
+        "iteration": { "type": "integer", "minimum": 1 },
+        "fromService": { "type": "string", "enum": ["service:ide", "service:debugger"] },
+        "toService": { "type": "string", "enum": ["service:ide", "service:debugger"] },
+        "phase": { "$ref": "#/defs/DevLoopPhase" },
+        "reason": { "type": "string" },
+        "targetUrl": { "type": "string" },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "DebuggerProbeReport": {
+      "type": "object",
+      "required": ["probeId", "service", "targetUrl", "harnessesDetected", "hookAuditSummary", "cdpXraySummary", "defects", "passed", "probedAt"],
+      "properties": {
+        "probeId": { "type": "string" },
+        "service": { "type": "string", "const": "service:debugger" },
+        "targetUrl": { "type": "string" },
+        "harnessesDetected": { "type": "array", "items": { "type": "string" } },
+        "hookAuditSummary": { "type": "object" },
+        "cdpXraySummary": { "type": "object" },
+        "defects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "severity", "source", "message", "remediation"],
+            "properties": {
+              "id": { "type": "string" },
+              "severity": { "type": "string", "enum": ["info", "warn", "error", "critical"] },
+              "source": { "type": "string" },
+              "message": { "type": "string" },
+              "remediation": { "type": "string" }
+            }
+          }
+        },
+        "passed": { "type": "boolean" },
+        "probedAt": { "type": "string" }
+      }
+    },
+    "QaEvaluationPublic": {
+      "type": "object",
+      "description": "Builder-facing QA result returned by the 3-tier review panel.",
+      "required": ["evaluationId", "loopId", "iteration", "tier", "reviewerName", "verdict", "score", "summary", "citations", "actionItems", "routeTo", "evaluatedAt"],
+      "properties": {
+        "evaluationId": { "type": "string" },
+        "loopId": { "type": "string" },
+        "iteration": { "type": "integer" },
+        "tier": { "$ref": "#/defs/ReviewerTier" },
+        "reviewerName": { "type": "string" },
+        "verdict": { "type": "string", "enum": ["PASS", "FAIL"] },
+        "score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "summary": { "type": "string" },
+        "citations": { "type": "array", "items": { "type": "string" } },
+        "actionItems": { "type": "array", "items": { "type": "string" } },
+        "routeTo": { "type": "string", "enum": ["service:ide", "service:debugger", "frontier_pause_queue"] },
+        "evaluatedAt": { "type": "string" }
+      }
+    }
+  }
+}

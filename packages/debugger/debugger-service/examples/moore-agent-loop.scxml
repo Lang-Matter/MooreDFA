@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml xmlns="http://www.w3.org/2005/07/scxml" xmlns:moore="https://agentic-resources.dev/ns/moore" version="1.0" initial="IDLE" moore:name="SCXML Agent Loop" moore:machineKind="moore">
+  <state id="IDLE" moore:kind="initial" moore:output="0" moore:description="Waiting for a prompt">
+    <transition event="prompt" target="PLAN" />
+  </state>
+  <state id="PLAN" moore:kind="normal" moore:output="1" moore:description="Planning the work">
+    <transition event="plan_approved" target="EXECUTE" cond="plan_approved" />
+  </state>
+  <state id="EXECUTE" moore:kind="gate" moore:output="pause:Bash" moore:breakpointTools="Bash,Edit" moore:description="Executing with paired tool pauses">
+    <transition event="slice_complete" target="VERIFY" />
+  </state>
+  <state id="VERIFY" moore:kind="normal" moore:output="1" moore:description="Verifying the slice">
+    <transition event="tests_pass" target="DONE" cond="tests_ok" />
+    <transition event="tests_fail" target="EXECUTE" cond="has_error" moore:action="mutate" />
+  </state>
+  <final id="DONE" moore:output="1" moore:description="Accepted delivery" />
+</scxml>

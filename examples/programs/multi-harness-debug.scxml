@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml xmlns="http://www.w3.org/2005/07/scxml"
+       xmlns:moore="https://agentic-resources.dev/ns/moore"
+       version="1.0"
+       initial="TRIAGE_ALERT"
+       moore:name="multi-harness-debug"
+       moore:machineKind="moore"
+       moore:thread="incident-triage"
+       moore:linkedProjects="api-service,checkout-worker"
+       moore:session="triage-orchestrator"
+       moore:harness="antigravity"
+       moore:targets="antigravity,claude,codex,opencode"
+       moore:subagents="log-investigator@1:repro_isolated:antigravity,patch-author@1:patch_staged:claude,regression-runner@2:gate_approved:codex"
+       moore:quals="objective-quality,cost,time-to-delivery"
+       moore:maxCostUsd="0.40"
+       moore:maxMs="8000">
+  <state id="TRIAGE_ALERT" moore:kind="initial" moore:output="idle" moore:label="Triage Production Alert" moore:costUsd="0.01" moore:latencyMs="150">
+    <transition event="repro_isolated" target="DRAFT_HOTFIX" moore:action="log" />
+  </state>
+  <state id="DRAFT_HOTFIX" moore:kind="normal" moore:output="active" moore:label="Draft Minimal Hotfix" moore:costUsd="0.02" moore:latencyMs="240">
+    <transition event="patch_staged" target="MIGRATION_GATE" moore:action="trace" />
+  </state>
+  <state id="MIGRATION_GATE" moore:kind="gate" moore:output="paused" moore:label="Review Schema &amp; Shell Gate" moore:breakpointTools="Bash,Edit" moore:costUsd="0.05" moore:latencyMs="600">
+    <transition event="gate_approved" target="CANARY_VERIFY" moore:breakpoint="true" />
+    <transition event="gate_denied" target="DRAFT_HOTFIX" moore:action="log" />
+  </state>
+  <state id="CANARY_VERIFY" moore:kind="normal" moore:output="passing" moore:label="Verify Canary Traffic" moore:costUsd="0.03" moore:latencyMs="420">
+    <transition event="canary_healthy" target="DEPLOYED" moore:action="log" />
+    <transition event="canary_regressed" target="MIGRATION_GATE" moore:action="trace" />
+  </state>
+  <final id="DEPLOYED" moore:kind="accept" moore:output="done" moore:label="Hotfix Deployed" moore:costUsd="0.005" moore:latencyMs="80" />
+</scxml>

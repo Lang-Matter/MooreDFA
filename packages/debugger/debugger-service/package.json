@@ -1,0 +1,12 @@
+{
+  "name": "@moore-automata/debugger-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Moore Automaton debugger service (:4129), Cockpit UI, SQLite step store, time machine, harness debug adapters, and MCP hooks.",
+  "scripts": {
+    "start": "bun run server.ts",
+    "test": "bun test tests",
+    "discover": "bun run scripts/discover-harnesses.ts"
+  }
+}

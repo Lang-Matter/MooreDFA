@@ -1,0 +1,13 @@
+{
+  "name": "moore-automata-terminal-attach",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Terminal attach mount prototype: loopback terminal server and console host.",
+  "scripts": {
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0"
+  }
+}

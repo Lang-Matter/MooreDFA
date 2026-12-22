@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CDP Visual X-Ray Debugger</title>
+  <script>
+    (function () {
+      var q = new URLSearchParams(window.location.search).get("theme"), saved = null;
+      try { saved = localStorage.getItem("cdp-xray-theme"); } catch (e) {}
+      var pref = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.theme = q === "light" || q === "dark" ? q : (saved === "light" || saved === "dark" ? saved : pref);
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192235;
+      --border: #25324a;
+      --fg: #e6edf7;
+      --muted: #8fa1bf;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+      --layer: #a78bfa;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --radius: 10px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef3fa;
+      --border: #d4deec;
+      --fg: #0f172a;
+      --muted: #4b5d78;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --ok: #059669;
+      --warn: #d97706;
+      --danger: #e11d48;
+      --layer: #7c3aed;
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: 13px; line-height: 1.45; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono); font-size: 11px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn, .select-ctl { background: var(--surface-2); color: var(--fg); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; font-size: 12px; cursor: pointer; min-height: 30px; font-family: inherit; }
+    .btn:hover, .select-ctl:hover { border-color: var(--accent); }
+    .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .metrics-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); gap: 8px; padding: 12px 18px 0; }
+    .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 11px; }
+    .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-val { font-family: var(--font-mono); font-size: 16px; font-weight: 650; margin-top: 2px; }
+    .metric-val.ok { color: var(--ok); }
+    .metric-val.warn { color: var(--warn); }
+    .metric-val.danger { color: var(--danger); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr); gap: 14px; padding: 14px 18px 18px; }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+    .panel-head h2, .panel-head h3 { margin: 0; font-size: 13px; font-weight: 600; }
+    .stage-wrap { position: relative; padding: 12px; overflow: auto; display: flex; justify-content: center; align-items: flex-start; min-height: 400px; }
+    .viewport-frame { position: relative; width: 100%; max-width: 1280px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--bg); }
+    .viewport-frame img { display: block; width: 100%; height: auto; }
+    .xray-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto; }
+    .xray-box { fill: transparent; stroke: var(--accent); stroke-width: 1.4; cursor: pointer; }
+    .xray-box.flex { stroke: var(--layer); stroke-dasharray: 4 2; }
+    .xray-box.warn { stroke: var(--warn); stroke-width: 2; }
+    .xray-box.danger { stroke: var(--danger); stroke-width: 2.2; }
+    .xray-box:hover, .xray-box.selected { fill: var(--accent-soft); stroke-width: 2.5; }
+    .slicer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--border); background: var(--surface-2); }
+    .slicer-bar label { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .slicer-bar input[type="range"] { accent-color: var(--accent); min-width: 120px; }
+    .side-stack { display: flex; flex-direction: column; gap: 12px; }
+    .kv-list { padding: 10px 12px; display: grid; gap: 6px; font-family: var(--font-mono); font-size: 11.5px; }
+    .kv-row { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--border); padding-bottom: 4px; }
+    .kv-key { color: var(--muted); }
+    .scroll-list { max-height: 210px; overflow: auto; padding: 8px 12px; display: grid; gap: 6px; }
+    .list-item { border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; background: var(--surface-2); font-family: var(--font-mono); font-size: 11px; }
+    .tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; background: var(--accent-soft); color: var(--accent); margin-right: 5px; }
+    .tag.danger { color: var(--danger); }
+    .tag.warn { color: var(--warn); }
+    .empty-msg { color: var(--muted); padding: 14px; text-align: center; font-size: 12px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>CDP Visual X-Ray Debugger</h1>
+      <span class="pill" data-role="url-badge">Awaiting Snapshot</span>
+    </div>
+    <nav class="toolbar" aria-label="Debugger controls">
+      <button type="button" class="btn" data-action="viewport" data-val="desktop" aria-pressed="true">Desktop 1280</button>
+      <button type="button" class="btn" data-action="viewport" data-val="compact" aria-pressed="false">Compact 420</button>
+      <select class="select-ctl" data-control="xray-mode" aria-label="X-Ray overlay filter">
+        <option value="all">X-Ray: All Boxes</option>
+        <option value="issues">X-Ray: Audit Issues</option>
+        <option value="flex">X-Ray: Flex &amp; Grid</option>
+        <option value="off">X-Ray: Off</option>
+      </select>
+      <label class="btn" aria-label="Load snapshot JSON">
+        Load JSON
+        <input type="file" accept="application/json" data-control="file-input" class="sr-only">
+      </label>
+      <button type="button" class="btn" data-action="theme-toggle" aria-label="Toggle light and dark theme">Theme</button>
+    </nav>
+  </header>
+
+  <section class="metrics-strip" aria-label="CDP Performance metrics" data-role="metrics-strip"></section>
+
+  <main class="workspace">
+    <section class="panel" aria-label="Visual X-Ray canvas">
+      <div class="panel-head">
+        <h2>Live CDP Screenshot &amp; SVG X-Ray Overlay</h2>
+        <span class="pill" data-role="box-count">0 boxes</span>
+      </div>
+      <div class="stage-wrap">
+        <div class="viewport-frame" data-role="viewport-frame">
+          <img alt="Captured Chrome DevTools Protocol screenshot" data-role="shot-img" hidden>
+          <svg class="xray-svg" data-role="xray-svg" role="img" aria-label="Interactive DOM bounding-box overlay"></svg>
+          <div class="empty-msg" data-role="empty-stage">Export a snapshot via cdp_export_overlay_html or load a CDP JSON snapshot above.</div>
+        </div>
+      </div>
+      <div class="slicer-bar">
+        <label>
+          Z-Index Slicer &ge; <strong data-role="z-label">0</strong>
+          <input type="range" min="0" max="100" value="0" data-control="z-slider" aria-label="Minimum z-index filter">
+        </label>
+        <label>
+          Time-Travel Scrubber <strong data-role="scrub-label">1/1</strong>
+          <input type="range" min="0" max="0" value="0" data-control="scrub-slider" aria-label="Time-travel snapshot scrubber">
+        </label>
+      </div>
+    </section>
+
+    <aside class="side-stack">
+      <section class="panel" aria-label="Selected element inspector">
+        <div class="panel-head">
+          <h3>Element Inspector</h3>
+          <span class="pill" data-role="sel-tag">none</span>
+        </div>
+        <div class="kv-list" data-role="inspector-kv">
+          <div class="empty-msg">Click any X-Ray bounding box to inspect computed layout, z-index, and WCAG contrast.</div>
+        </div>
+      </section>
+      <section class="panel" aria-label="Mutation trace and layout shifts">
+        <div class="panel-head">
+          <h3>Mutation Trace &amp; Diff</h3>
+          <span class="pill" data-role="diff-count">0</span>
+        </div>
+        <div class="scroll-list" data-role="diff-list">
+          <div class="empty-msg">No mutation trace or layout shifts in current snapshot.</div>
+        </div>
+      </section>
+      <section class="panel" aria-label="Network and console diagnostics">
+        <div class="panel-head">
+          <h3>Network &amp; Console</h3>
+          <span class="pill" data-role="net-count">0 req</span>
+        </div>
+        <div class="scroll-list" data-role="net-list">
+          <div class="empty-msg">No network or console events recorded.</div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!--CDP_BOOTSTRAP_SLOT-->
+  <script>
+    (function () {
+      var SVG_NS = "http://www.w3.org/2000/svg";
+      var state = { snapshots: [], activeIndex: 0, viewport: "desktop", xrayMode: "all", minZ: 0, selectedBoxId: null };
+      var q = function (s) { return document.querySelector(s); };
+      var clr = function (n) { while (n.firstChild) n.removeChild(n.firstChild); };
+      var mk = function (t, c, txt) { var n = document.createElement(t); if (c) n.className = c; if (txt !== undefined) n.textContent = String(txt); return n; };
+
+      function loadBootstrap() {
+        var slot = document.getElementById("cdp-bootstrap-data");
+        if (!slot) return;
+        try {
+          var parsed = JSON.parse(slot.textContent || "{}");
+          if (parsed && parsed.active) {
+            state.snapshots = [parsed.active].concat((parsed.history || []).filter(function (h) { return h && h.id && h.id !== parsed.active.id; }));
+          } else if (parsed && parsed.id) {
+            state.snapshots = [parsed];
+          }
+        } catch (err) { console.error("CDP bootstrap parse error", err); }
+      }
+
+      function currentSnap() { return state.snapshots[state.activeIndex] || null; }
+
+      function activeCapture(snap) {
+        if (!snap) return null;
+        if (snap.kind === "inspect") return state.viewport === "compact" && snap.compact ? snap.compact : snap.desktop;
+        if (snap.kind === "trace") {
+          var after = state.viewport !== "compact";
+          return { width: 1280, height: 800, screenshotBase64: after ? snap.afterScreenshotBase64 : snap.beforeScreenshotBase64, xRayBoxes: after ? (snap.afterXRayBoxes || []) : (snap.beforeXRayBoxes || []), audit: { overflowOffenders: 0, smallHitTargets: 0, lowContrastRisks: 0, maxZIndex: 10 } };
+        }
+        return null;
+      }
+
+      function renderMetrics(snap) {
+        var strip = q('[data-role="metrics-strip"]');
+        clr(strip);
+        var m = snap && (snap.metrics || snap.afterMetrics || snap.metricsB);
+        var cap = activeCapture(snap);
+        var a = cap && cap.audit ? cap.audit : { overflowOffenders: snap ? (snap.overflowCount || 0) : 0, smallHitTargets: snap ? (snap.smallHitCount || 0) : 0, lowContrastRisks: snap ? (snap.contrastRiskCount || 0) : 0 };
+        var cards = [
+          ["DOM Nodes", m ? m.nodes : (snap ? snap.nodes || 0 : 0), ""],
+          ["Layouts", m ? m.layoutCount : (snap ? snap.layoutCount || 0 : 0), ""],
+          ["Style Recalc", m ? m.recalcStyleCount : (snap ? snap.recalcStyleCount || 0 : 0), ""],
+          ["JS Heap", (((m ? m.jsHeapUsedSize : (snap ? snap.jsHeapUsed || 0 : 0)) / 1048576).toFixed(2)) + " MB", ""],
+          ["Overflow", a.overflowOffenders || 0, a.overflowOffenders > 0 ? "danger" : "ok"],
+          ["Small Hits", a.smallHitTargets || 0, a.smallHitTargets > 0 ? "warn" : "ok"],
+          ["Contrast Risks", a.lowContrastRisks || 0, a.lowContrastRisks > 0 ? "warn" : "ok"]
+        ];
+        cards.forEach(function (c) {
+          var card = mk("div", "metric-card");
+          card.appendChild(mk("div", "metric-label", c[0]));
+          card.appendChild(mk("div", "metric-val " + c[2], c[1]));
+          strip.appendChild(card);
+        });
+      }
+
+      function renderInspector(box) {
+        var kv = q('[data-role="inspector-kv"]'), badge = q('[data-role="sel-tag"]');
+        clr(kv);
+        if (!box) { badge.textContent = "none"; kv.appendChild(mk("div", "empty-msg", "Click any X-Ray bounding box to inspect computed styles and audit flags.")); return; }
+        badge.textContent = "<" + box.tag + ">";
+        var flags = [box.overflowX ? "OVERFLOW" : "", box.clipped ? "CLIPPED" : "", box.smallHitTarget ? "SMALL-HIT" : "", box.lowContrast ? "LOW-CONTRAST" : ""].filter(Boolean).join(", ") || "clean";
+        [["Selector", box.selector], ["Geometry", box.x + ", " + box.y + " (" + box.width + "x" + box.height + "px)"], ["z-index", String(box.zIndex)], ["Display", box.display + " / " + box.position], ["Contrast", box.contrastRatio !== null ? box.contrastRatio + ":1" : "n/a"], ["Flags", flags]].forEach(function (r) {
+          var row = mk("div", "kv-row");
+          row.appendChild(mk("span", "kv-key", r[0]));
+          row.appendChild(mk("span", "", r[1]));
+          kv.appendChild(row);
+        });
+      }
+
+      function renderStage(snap) {
+        var cap = activeCapture(snap), img = q('[data-role="shot-img"]'), svg = q('[data-role="xray-svg"]'), empty = q('[data-role="empty-stage"]'), boxCount = q('[data-role="box-count"]');
+        clr(svg);
+        if (!cap || !cap.screenshotBase64 || cap.screenshotBase64.indexOf("[omitted") === 0) { img.hidden = true; empty.hidden = false; boxCount.textContent = "0 boxes"; return; }
+        empty.hidden = true;
+        img.hidden = false;
+        img.src = "data:image/png;base64," + cap.screenshotBase64;
+        svg.setAttribute("viewBox", "0 0 " + cap.width + " " + cap.height);
+        q('[data-control="z-slider"]').max = String((cap.audit && cap.audit.maxZIndex) ? Math.max(10, cap.audit.maxZIndex) : 20);
+        var boxes = (cap.xRayBoxes || []).filter(function (b) {
+          if (state.xrayMode === "off" || b.zIndex < state.minZ) return false;
+          if (state.xrayMode === "issues") return b.overflowX || b.clipped || b.smallHitTarget || b.lowContrast;
+          if (state.xrayMode === "flex") return b.isFlexOrGrid;
+          return true;
+        });
+        boxCount.textContent = boxes.length + " boxes";
+        boxes.forEach(function (box) {
+          var rect = document.createElementNS(SVG_NS, "rect");
+          rect.setAttribute("x", String(box.x));
+          rect.setAttribute("y", String(box.y));
+          rect.setAttribute("width", String(Math.max(1, box.width)));
+          rect.setAttribute("height", String(Math.max(1, box.height)));
+          var cls = "xray-box" + (box.overflowX || box.clipped ? " danger" : (box.smallHitTarget || box.lowContrast ? " warn" : (box.isFlexOrGrid ? " flex" : ""))) + (box.id === state.selectedBoxId ? " selected" : "");
+          rect.setAttribute("class", cls);
+          rect.addEventListener("click", function () { state.selectedBoxId = box.id; renderInspector(box); renderStage(snap); });
+          svg.appendChild(rect);
+        });
+      }
+
+      function renderLists(snap) {
+        var diffList = q('[data-role="diff-list"]'), diffCount = q('[data-role="diff-count"]'), netList = q('[data-role="net-list"]'), netCount = q('[data-role="net-count"]');
+        clr(diffList);
+        clr(netList);
+        var mutations = snap && Array.isArray(snap.mutations) ? snap.mutations : [];
+        var shifts = snap && Array.isArray(snap.layoutShifts) ? snap.layoutShifts : [];
+        diffCount.textContent = String(mutations.length + shifts.length);
+        if (mutations.length > 0) {
+          mutations.slice(0, 30).forEach(function (m) {
+            var item = mk("div", "list-item");
+            item.appendChild(mk("span", "tag", m.type));
+            item.appendChild(document.createTextNode(m.targetSelector + (m.attributeName ? " @" + m.attributeName : "") + " (+" + m.addedNodes + "/-" + m.removedNodes + ")"));
+            diffList.appendChild(item);
+          });
+        } else if (shifts.length > 0) {
+          shifts.slice(0, 30).forEach(function (s) {
+            var item = mk("div", "list-item");
+            item.appendChild(mk("span", "tag warn", "shift " + s.shiftMagnitude + "px"));
+            item.appendChild(document.createTextNode(s.selector + " dx=" + s.dx + " dy=" + s.dy));
+            diffList.appendChild(item);
+          });
+        } else { diffList.appendChild(mk("div", "empty-msg", "Run cdp_trace_interaction or cdp_compare_states to populate diffs.")); }
+
+        var reqs = snap && Array.isArray(snap.networkRequests) ? snap.networkRequests : [];
+        var errs = snap && Array.isArray(snap.consoleErrors) ? snap.consoleErrors : [];
+        netCount.textContent = reqs.length + " req / " + errs.length + " err";
+        errs.forEach(function (er) { var i = mk("div", "list-item"); i.appendChild(mk("span", "tag danger", er.level)); i.appendChild(document.createTextNode(er.text)); netList.appendChild(i); });
+        reqs.slice(0, 25).forEach(function (r) { var i = mk("div", "list-item"); i.appendChild(mk("span", r.failed ? "tag danger" : "tag", String(r.status || "ERR"))); i.appendChild(document.createTextNode(r.method + " " + r.url.slice(0, 48) + " (" + r.durationMs + "ms)")); netList.appendChild(i); });
+        if (reqs.length === 0 && errs.length === 0) netList.appendChild(mk("div", "empty-msg", "No network or console events in this snapshot."));
+      }
+
+      function renderAll() {
+        var snap = currentSnap();
+        q('[data-role="url-badge"]').textContent = snap ? (snap.url || snap.id) : "Awaiting Snapshot";
+        var scrub = q('[data-control="scrub-slider"]');
+        scrub.max = String(Math.max(0, state.snapshots.length - 1));
+        scrub.value = String(state.activeIndex);
+        q('[data-role="scrub-label"]').textContent = (state.activeIndex + 1) + "/" + Math.max(1, state.snapshots.length);
+        q('[data-role="z-label"]').textContent = String(state.minZ);
+        renderMetrics(snap);
+        renderStage(snap);
+        renderLists(snap);
+      }
+
+      document.querySelectorAll('[data-action="viewport"]').forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.viewport = btn.getAttribute("data-val") || "desktop";
+          document.querySelectorAll('[data-action="viewport"]').forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+          renderAll();
+        });
+      });
+      q('[data-control="xray-mode"]').addEventListener("change", function (ev) { state.xrayMode = ev.target.value; renderAll(); });
+      q('[data-control="z-slider"]').addEventListener("input", function (ev) { state.minZ = Number(ev.target.value) || 0; renderAll(); });
+      q('[data-control="scrub-slider"]').addEventListener("input", function (ev) { state.activeIndex = Number(ev.target.value) || 0; state.selectedBoxId = null; renderInspector(null); renderAll(); });
+      q('[data-action="theme-toggle"]').addEventListener("click", function () {
+        var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem("cdp-xray-theme", next); } catch (e) {}
+      });
+      q('[data-control="file-input"]').addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        file.text().then(function (txt) {
+          var parsed = JSON.parse(txt);
+          state.snapshots.unshift(parsed.snapshot || parsed.trace || parsed.comparison || parsed);
+          state.activeIndex = 0;
+          state.selectedBoxId = null;
+          renderInspector(null);
+          renderAll();
+        }).catch(function () {});
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "ArrowLeft" && state.activeIndex > 0) { state.activeIndex -= 1; renderAll(); }
+        else if (ev.key === "ArrowRight" && state.activeIndex < state.snapshots.length - 1) { state.activeIndex += 1; renderAll(); }
+      });
+
+      loadBootstrap();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

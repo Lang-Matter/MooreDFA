@@ -1,0 +1,18 @@
+@moore-automata/colang
+Copyright (c) 2026 Moore Automata contributors
+
+This package implements a pruned, dependency-free TypeScript/Bun compiler for the
+Moore Colang v0 language. Its syntax and semantics are derived from the Colang
+language of NVIDIA NeMo Guardrails (Colang 2.x), licensed under the Apache License,
+Version 2.0.
+
+Upstream project: NVIDIA-NeMo/Guardrails
+  https://github.com/NVIDIA-NeMo/Guardrails
+Upstream references mirrored in the private Colang fork:
+  develop: 7b101d48becbc26fcd3c43a886200bc418e8a09c
+  main:    036b11dee8659431e85c0a5b9b2a0ec22dca2301 (v0.25.0)
+Upstream copyright: Copyright (c) NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Upstream license: Apache License, Version 2.0 (see LICENSE and upstream LICENSE.md)
+
+Modified and pruned upstream material is documented in THIRD_PARTY_NOTICES.md.
+No Python runtime, model weights, or third-party runtime dependencies are included.

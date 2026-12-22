@@ -1,0 +1,22 @@
+{
+  "name": "@moore-automata/installer-core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared provisioning primitives for Moore Automata installers and the provisioning control plane: atomic sibling staging, JSONC/TOML patching, path allowlists, SQLite VACUUM INTO backups, process identity tracking, and secret-free JSONL audit logs.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./jsonc-patch": "./src/jsonc-patch.ts",
+    "./toml-merge": "./src/toml-merge.ts",
+    "./staging": "./src/staging.ts",
+    "./path-allowlist": "./src/path-allowlist.ts",
+    "./sqlite-backup": "./src/sqlite-backup.ts",
+    "./process-tracking": "./src/process-tracking.ts",
+    "./audit-log": "./src/audit-log.ts",
+    "./redaction": "./src/redaction.ts"
+  },
+  "scripts": {
+    "test": "bun test tests",
+    "check": "bun build src/index.ts --target=bun --outfile=./.check.js && rm -f ./.check.js"
+  }
+}

@@ -1,0 +1,4 @@
+node_modules/
+dev/mount/**/*.exe
+dev/mount/**/bin/
+dev/mount/**/obj/

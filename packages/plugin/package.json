@@ -1,0 +1,21 @@
+{
+  "name": "opencode-moore-automaton-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode v2 plugin + loopback sidecar that models OpenCode sessions as Moore automata, drives Moore Automaton reverse-drive, and auto-publishes session screenshots to a private no-review GitHub repo.",
+  "keywords": ["opencode", "moore-automaton", "reverse-drive", "screenshots", "state-machine", "plugin"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Agentic-Resources/moore-automata"
+  },
+  "scripts": {
+    "test": "bun test",
+    "install:opencode": "bun scripts/install-opencode.ts",
+    "install:claude": "bun scripts/install-claude.ts",
+    "e2e": "bun verification/e2e-live.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0"
+  }
+}

@@ -1,0 +1,8 @@
+import "../secret.co"
+machine bad_import kind moore:
+  alphabet [go]
+  outputs [idle]
+  flow IDLE:
+    output idle
+    kind initial
+    match go -> IDLE

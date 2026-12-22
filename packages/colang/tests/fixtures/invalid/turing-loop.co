@@ -1,0 +1,8 @@
+machine bad_loop kind moore:
+  alphabet [go]
+  outputs [idle]
+  flow IDLE:
+    output idle
+    kind initial
+    while go
+      match go -> IDLE

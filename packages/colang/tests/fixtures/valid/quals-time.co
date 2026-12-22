@@ -1,0 +1,14 @@
+machine quals_time kind moore:
+  meta:
+    qual_target: time-to-delivery
+    harness_family: anthropic
+  alphabet [start, finish]
+  outputs [idle, done]
+  flow IDLE:
+    output idle
+    kind initial
+    match start -> DONE execute trace
+  flow DONE:
+    output done
+    kind accept
+    match finish -> IDLE execute log

@@ -1,0 +1,9 @@
+machine bad_qual kind moore:
+  meta:
+    qual_target: objective_quality
+  alphabet [go]
+  outputs [idle]
+  flow IDLE:
+    output idle
+    kind initial
+    match go -> IDLE

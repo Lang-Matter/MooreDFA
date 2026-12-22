@@ -1,0 +1,35 @@
+\section{Introduction}
+\label{sec:intro}
+
+Autonomous coding harnesses translate natural-language prompts into sequences of file edits, shell invocations, and nested agent delegations. Each major harness family---Claude Code, Codex, OpenCode, Antigravity, and Turing---exposes its own hook vocabulary, configuration layout, and transcript format. When workflow control rules live only inside prompt prose or vendor-specific scripts, teams lose three properties: determinism across reruns, portability of approval gates between tools, and inspectable local state when an execution stalls or diverges.
+
+\emph{Matter} (\texttt{Agentic-Resources/moore-automata}) frames an umbrella thesis summarized in \texttt{docs/branding.md} as ``the deterministic stuff in between''---a reference to \emph{Antigravity} via \emph{Antimatter}. Rather than replacing vendor LLM runtimes, Matter supplies a neutral, local-first control layer in three places: between vendor harnesses (via one canonical object model and portable adapters), between model intent and tool side effects (via \texttt{PreToolUse} approval/deny gates and breakpoint pauses), and between human-readable specifications and runtime execution (via static \texttt{.co}, \texttt{.sm v0}, and W3C \texttt{.scxml} definitions compiling to deterministic Moore transitions).
+
+\subsection{Locked naming hierarchy}
+To avoid ambiguity across specifications and companion repositories, Table~\ref{tab:brand} reproduces the naming policy locked in \texttt{docs/branding.md}. Existing package identifiers (\texttt{@moore-automata/*}), HTTP routes (\texttt{/api/moore/*}), and CLI flags remain unchanged for compatibility.
+
+\begin{table}[h]
+\centering
+\caption{Official naming hierarchy in \texttt{docs/branding.md}.}
+\label{tab:brand}
+\begin{tabularx}{\textwidth}{@{}lllX@{}}
+\toprule
+Component & Official name & Status & Role in the stack \\
+\midrule
+Parent brand & Matter & Locked & Umbrella brand and thesis: deterministic state between prompt and execution. \\
+Flagship harness & Turing & Locked & Companion Rust harness (\texttt{Agentic-Resources/oh-my-opencode}) executing Threads, Sessions, and portable workflows. \\
+Authoring language & Moore Colang (\texttt{.co}) & Locked format & Guardless, sendless, single-machine language compiling to \texttt{.sm v0} JSON and interoperating with W3C SCXML. \\
+Framework \& core & Matter Framework / Core & Locked & Formal Moore transducer engine, 3-qual catalog, cross-harness plugins/installers, and loopback privacy boundary. \\
+Visual debugger & ``Moore Automaton'' & Provisional / TBD & Working internal and technical name only; final consumer product name is undecided. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Verified contributions at commit \texttt{7fd8fc6}}
+This draft records only facts verified against \texttt{origin/dev-feat} (\texttt{7fd8fc6}) and executed test runs from this authoring session:
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Formal core catalog and transducer model (Section~\ref{sec:formal}).} Specification of the 9 computational models, 77 core objects, Moore 6-tuple $(Q, \Sigma, \Gamma, \delta, \lambda, q_0)$ (plus extended runtime tuple $M_{\mathrm{ext}}$), UI-abstraction invariance, and frozen 3-qual ledger (\texttt{WORKFLOW\_QUAL\_CATALOG}).
+  \item \textbf{Zero-dependency Moore Colang v0 compiler (Section~\ref{sec:colang}).} Exact EBNF grammar, guardless/sendless/non-concurrent static rejections, deterministic epoch runner (\texttt{runColangEpochs}), graph diagnostics, 10-code error taxonomy, and canonical \texttt{.sm v0} / SHA-256 identity emission across 775 lines of TypeScript.
+  \item \textbf{Hollow OpenCode 1--2 panel shell and C4 zoom (Section~\ref{sec:debugger}).} Documentation of the zero-left-sidebar, single-top-bar web shell, additive CSS/JS isolation, 7-layer operational C4 drill-down mapped over 4 C4 abstractions, forks, \texttt{:memory:} replay verification, and 3-layer SHA-256 state images.
+  \item \textbf{Privacy controls and executed test baseline (Section~\ref{sec:security}).} Verified loopback-only binding, 256-bit Bearer authentication, linear-time secret redaction, \texttt{MOORE\_PUBLISH=local} default, \texttt{windowsHide: true}, fail-closed Colang validation, exact executed Bun test counts, and open benchmark placeholders for DeepSeek swarm co-authors.
+\end{itemize}

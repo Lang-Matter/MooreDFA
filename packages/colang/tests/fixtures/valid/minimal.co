@@ -1,0 +1,10 @@
+machine minimal kind moore:
+  alphabet [start]
+  outputs [idle, done]
+  flow IDLE:
+    output idle
+    kind initial
+    match start -> DONE
+  flow DONE:
+    output done
+    kind accept

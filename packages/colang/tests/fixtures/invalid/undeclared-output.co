@@ -1,0 +1,7 @@
+machine bad_undeclared_output kind moore:
+  alphabet [go]
+  outputs [idle]
+  flow IDLE:
+    output mystery
+    kind initial
+    match go -> IDLE

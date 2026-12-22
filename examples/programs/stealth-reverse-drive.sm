@@ -1,0 +1,56 @@
+{
+  "sm": "0.1",
+  "name": "stealth-reverse-drive",
+  "description": "Background CI pipeline runner across web-app and checkout-worker with non-blocking build observation and optional production release gate escalation.",
+  "machineKind": "moore",
+  "initialState": "INGEST_EVENTS",
+  "events": [
+    "job_started",
+    "artifact_queued",
+    "escalate_review",
+    "review_approved",
+    "deploy_clean"
+  ],
+  "states": [
+    { "id": "INGEST_EVENTS", "kind": "initial", "output": "idle", "label": "Await Pipeline Job" },
+    { "id": "PATCH_HANDOFF", "kind": "normal", "output": "active", "label": "Background Build & Lint" },
+    { "id": "STAGE_ARTIFACT", "kind": "normal", "output": "pending", "label": "Stage Release Artifact" },
+    { "id": "GATE_REVIEW", "kind": "normal", "output": "paused", "label": "Production Release Gate" },
+    { "id": "DEPLOYED", "kind": "accept", "output": "done", "label": "Release Deployed" }
+  ],
+  "transitions": [
+    { "from": "INGEST_EVENTS", "to": "PATCH_HANDOFF", "event": "job_started", "action": "log" },
+    { "from": "PATCH_HANDOFF", "to": "STAGE_ARTIFACT", "event": "artifact_queued", "action": "trace" },
+    { "from": "PATCH_HANDOFF", "to": "GATE_REVIEW", "event": "escalate_review", "action": "breakpoint" },
+    { "from": "PATCH_HANDOFF", "to": "DEPLOYED", "event": "deploy_clean", "action": "log" },
+    { "from": "STAGE_ARTIFACT", "to": "PATCH_HANDOFF", "event": "job_started", "action": "trace" },
+    { "from": "STAGE_ARTIFACT", "to": "GATE_REVIEW", "event": "escalate_review", "action": "breakpoint" },
+    { "from": "STAGE_ARTIFACT", "to": "DEPLOYED", "event": "deploy_clean", "action": "log" },
+    { "from": "GATE_REVIEW", "to": "PATCH_HANDOFF", "event": "review_approved", "action": "log" },
+    { "from": "GATE_REVIEW", "to": "DEPLOYED", "event": "deploy_clean", "action": "log" }
+  ],
+  "extensions": {
+    "moore": {
+      "thread": { "id": "ci-pipeline", "linkedProjects": ["web-app", "checkout-worker"] },
+      "session": {
+        "id": "pipeline-orchestrator",
+        "depth": 0,
+        "isOrchestrator": true,
+        "harness": "opencode",
+        "stealth": true,
+        "subagents": [
+          { "role": "build-watcher", "depth": 1, "trigger": "job_started", "harness": "opencode" }
+        ]
+      },
+      "targets": ["opencode", "claude", "codex", "antigravity"],
+      "stateMeta": {
+        "PATCH_HANDOFF": { "runtimeKind": "gate", "breakpointTools": ["Bash", "Edit"], "costUsd": 0.01, "latencyMs": 90 },
+        "GATE_REVIEW": { "runtimeKind": "gate", "breakpointTools": ["Bash", "Edit", "Write"], "costUsd": 0.02, "latencyMs": 300 }
+      },
+      "quals": [
+        { "id": "time-to-delivery", "maxMs": 2500 },
+        { "id": "cost", "maxCostUsd": 0.15 }
+      ]
+    }
+  }
+}

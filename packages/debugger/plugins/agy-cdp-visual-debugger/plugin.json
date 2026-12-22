@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agy-cdp-visual-debugger",
+  "displayName": "AGY CDP Visual Debugger",
+  "version": "1.0.0",
+  "description": "Zero-mock Chrome DevTools Protocol (CDP) Live Visual X-Ray Debugger & MCP App for Antigravity, sharing the real Playwright CDPSession engine with Claude Code.",
+  "author": {
+    "name": "OMA x OMC DevTools Lab"
+  },
+  "license": "MIT",
+  "keywords": [
+    "cdp",
+    "chrome-devtools",
+    "visual-debugger",
+    "mcp-app",
+    "xray",
+    "antigravity"
+  ],
+  "skills": [
+    "./skills"
+  ],
+  "mcpServers": "./mcp_config.json",
+  "suggestedPrompts": [
+    "Run a live CDP X-Ray inspection on http://127.0.0.1:3000 with cdp_xray_url",
+    "Trace DOM mutations and layout thrash when clicking button.submit via cdp_trace_interaction",
+    "Compare light and dark mode layout shifts via cdp_compare_states"
+  ]
+}

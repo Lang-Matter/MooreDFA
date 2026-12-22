@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moore Automata — Terminal Attach</title>
+<link rel="stylesheet" href="/vendor/xterm.css">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0b0f17; color: #e6edf6; font: 13px/1.4 ui-sans-serif, system-ui, "Segoe UI", sans-serif; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: #111827; border-bottom: 1px solid #263041; }
+  .pill { padding: 2px 8px; border-radius: 999px; background: #133b2b; color: #7ee2b8; font-size: 11px; }
+  .pill.off { background: #3b1717; color: #ff8b8b; }
+  .hint { color: #8fa3bf; font-size: 11px; }
+  #term { flex: 1 1 auto; min-height: 0; padding: 6px 8px; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <strong>Moore Automata · Terminal Attach</strong>
+    <span id="status" class="pill off">connecting…</span>
+    <span class="hint" id="meta"></span>
+  </div>
+  <div id="term"></div>
+<script src="/vendor/xterm.js"></script>
+<script src="/vendor/addon-fit.js"></script>
+<script>window.__MOORE_TOKEN__ = "__MOORE_TOKEN_VALUE__";</script>
+<script>
+(function () {
+  const TOKEN = window.__MOORE_TOKEN__ || "";
+  const statusEl = document.getElementById("status");
+  const metaEl = document.getElementById("meta");
+  function setStatus(ok, text) { statusEl.textContent = text; statusEl.className = "pill" + (ok ? "" : " off"); }
+  fetch("/health").then(function (r) { return r.json(); }).then(function (h) {
+    metaEl.textContent = "WSL " + h.distro + " · tmux session " + h.session;
+  }).catch(function () {});
+
+  const FitCtor = window.FitAddon && (window.FitAddon.FitAddon || window.FitAddon);
+  const term = new Terminal({
+    cursorBlink: true,
+    fontSize: 14,
+    fontFamily: "Cascadia Mono, Consolas, 'DejaVu Sans Mono', monospace",
+    theme: { background: "#0b0f17", foreground: "#e6edf6", cursor: "#7ee2b8", selectionBackground: "#264f78" }
+  });
+  const fit = FitCtor ? new FitCtor() : null;
+  if (fit) term.loadAddon(fit);
+  term.open(document.getElementById("term"));
+  function doFit() { try { if (fit) fit.fit(); } catch (e) {} }
+  doFit();
+  setTimeout(doFit, 60);
+
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  const ws = new WebSocket(proto + "//" + location.host + "/ws?token=" + encodeURIComponent(TOKEN));
+  ws.binaryType = "arraybuffer";
+  ws.onopen = function () {
+    setStatus(true, "attached");
+    ws.send(JSON.stringify({ type: "resize", cols: term.cols, rows: term.rows }));
+  };
+  ws.onclose = function () { setStatus(false, "detached"); };
+  ws.onerror = function () { setStatus(false, "error"); };
+  ws.onmessage = function (ev) {
+    if (typeof ev.data === "string") term.write(ev.data);
+    else term.write(new Uint8Array(ev.data));
+  };
+  term.onData(function (data) { if (ws.readyState === 1) ws.send(JSON.stringify({ type: "input", data: data })); });
+  window.addEventListener("resize", function () {
+    doFit();
+    if (ws.readyState === 1) ws.send(JSON.stringify({ type: "resize", cols: term.cols, rows: term.rows }));
+  });
+  term.focus();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "agy-cdp-debugger": {
+      "command": "bun",
+      "args": [
+        "${PLUGIN_ROOT}/../omc-cdp-visual-debugger/scripts/cdp-debugger-mcp.mjs"
+      ],
+      "env": {
+        "CDP_UI_APP_PATH": "${PLUGIN_ROOT}/ui/app.html"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+\section{Graph-replaces-chat debugger and C4 zoom architecture}
+\label{sec:debugger}
+
+The visual workbench specification (\texttt{docs/architecture-hollow-opencode-c4.md}) documents lessons from earlier unreviewed PRs (\#37--\#51), which served a cold-slate cockpit at \texttt{127.0.0.1:4129}, stopped C4 navigation at five flat backend-only levels, layered SVG edges behind state nodes (causing edge-pill occlusion), and concentrated 18 route families inside a monolithic \texttt{server.ts}. The redesigned Hollow OpenCode 1--2 panel shell replaces free-form chat sidebars with an inspectable graph-and-thread surface.
+
+\subsection{Zero-left-sidebar, single-top-bar UX hierarchy}
+The shell specification locks four structural rules:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Single horizontal top bar.} Navigation (\texttt{Home}, \texttt{Search}, \texttt{New}), \textbf{Thread} tabs (grouping \texttt{linked\_projects} like Slack channels), and a \texttt{1 <-> 2} panel toggle occupy one top strip with zero left sidebar and zero stacked second project strip.
+  \item \textbf{Panel 1 (Sessions as expandable Slack threads).} Vertical top-to-bottom rows represent Depth-0 Session Orchestrators (or prompt/response turns) with inline expandable nested subagent chains and targeted \texttt{Reply} routing (\texttt{[recipient]}, \texttt{\{recipient\}}, \texttt{/reply-agent}).
+  \item \textbf{Panel 2 (Moore study, C4 drill, and inspector).} Collapsible secondary panel hosting the collision-free SVG graph, transition/output tables, breakpoints, provisioning, and cost/qual telemetry.
+  \item \textbf{Additive isolation and palette tokens.} New shell assets (\texttt{public/hollow-shell.css}, \texttt{public/hollow-canvas.js}, \texttt{public/hollow-shell.js}) layer over untouched legacy files (\texttt{public/canvas-svg.js}, lines 1--691 of \texttt{public/styles.css}, and \texttt{renderMooreTables()}) with \texttt{?panels=1|2} and \texttt{?legacy=1} toggles. The visual system specifies warm parchment (\texttt{\#F5F2EB} canvas, \texttt{\#FAF8F4} surface, \texttt{\#1F1D1A} graphite ink, cited in the spec at 15.04:1 and 15.85:1 contrast respectively against WCAG~2.2 AA \cite{wcag22}), terracotta accent (\texttt{\#9C4A2F}), sage accept ink (\texttt{\#2A5C45}), and warm dark study (\texttt{\#161513} / \texttt{\#EDE8DE}).
+\end{enumerate}
+
+To remove edge-pill collisions, \texttt{public/hollow-canvas.js} lifts \texttt{labelLayer} above \texttt{nodeLayer}, computes spacing-aware node coordinates, adds subtitle halos, and applies a deterministic 2D bounding-box separation pass (\texttt{resolvePillOverlaps}).
+
+\subsection{Interactive C4 zoom across seven operational layers}
+Following the C4 model \cite{brown2005c4}, \texttt{docs/architecture-hollow-opencode-c4.md} maps four C4 abstractions (Context, Container, Component, Code) across seven operational zoom layers:
+\[
+  \texttt{Context} > \texttt{Harness} > \texttt{Thread (linked\_projects)} > \texttt{Depth-0 Session} > \texttt{Subagent (1..N)} > \texttt{Automaton} > \texttt{State}.
+\]
+Users traverse layers via explicit \texttt{Layer Up}/\texttt{Layer Down} buttons (\texttt{Alt+Up}/\texttt{Alt+Down}), a clickable breadcrumb rail (\texttt{[data-testid="c4-breadcrumb"]}), direct node click/double-click, and history-preserving \texttt{?c4=<nodeId>} URL synchronization. Default \texttt{GET /api/c4/levels} and \texttt{GET /api/c4/tree} preserve backwards compatibility with five core levels (\texttt{context}, \texttt{harness}, \texttt{session}, \texttt{automaton}, \texttt{state}), while \texttt{?mode=full} exposes \texttt{thread} and \texttt{subagent-layer} nodes.
+
+\subsection{Forking, deterministic replay, and layered state images}
+As specified in \texttt{docs/guide/04-forking-and-state-imaging.md}, snapshots (\texttt{frz-...}) freeze an automaton state inside SQLite WAL so users can fork parallel candidate branches (\texttt{POST /api/forks}), step branches independently, diff divergence steps (\texttt{POST /api/forks/diff}), and verify replay determinism (\texttt{POST /api/automaton/replay}) inside an ephemeral \texttt{:memory:} SQLite instance checking \texttt{replayedHash === snap.stateHash}.
+
+For cross-machine bug reproduction, \texttt{StateImageStore} (\texttt{packages/debugger/debugger-service/src/state-image-store.ts}) packages each checkpoint into three content-addressed SHA-256 layers: \texttt{config} (canonical sorted graph, outputs, transitions, Mermaid diagram, and liveness analysis), \texttt{state} (\texttt{currentState}, \texttt{stepCount}, \texttt{frozen}), and \texttt{frames} (ordered transition trace). The root image digest hashes those three digests (\texttt{img-<12hex>}), enabling layer deduplication across checkpoints of the same machine and fail-closed SHA-256 verification on import.

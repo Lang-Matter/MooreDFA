@@ -1,0 +1,30 @@
+machine live_debugging_breakpoints kind moore:
+  meta:
+    owner: billing
+    c4_layer: 6
+    harness_family: anthropic
+    qual_target: objective-quality
+    provenance: "thread: billing-migrations; linked_projects: billing-api,db-migrations; session: migration-orchestrator; subagents: sql-inspector/1:migration_staged:google,rollback-verifier/2:migration_approved:claude; targets: claude,antigravity,codex,opencode; max_cost_usd: 0.25"
+    description: "Payment webhook schema migration with live DDL breakpoint review and verified checkpointing"
+  alphabet [migration_staged, migration_approved, migration_denied, smoke_passed]
+  outputs [idle, paused, passing, blocked, done]
+  flow PLAN_MIGRATION:
+    output idle
+    kind initial
+    match migration_staged -> REVIEW_DDL_GATE execute breakpoint
+  flow REVIEW_DDL_GATE:
+    output paused
+    kind gate
+    pause [Bash, Edit, Write]
+    match migration_approved -> CHECKPOINT_SAVED execute trace
+    match migration_denied -> ROLLBACK_HALT execute log
+  flow CHECKPOINT_SAVED:
+    output passing
+    match smoke_passed -> DEPLOYED execute log
+  flow ROLLBACK_HALT:
+    output blocked
+    kind error
+    match migration_staged -> REVIEW_DDL_GATE execute trace
+  flow DEPLOYED:
+    output done
+    kind accept

@@ -1,0 +1,29 @@
+machine multi_harness_orchestrator kind moore:
+  meta:
+    owner: platform
+    c4_layer: 3
+    harness_family: google
+    qual_target: objective-quality
+    provenance: "thread: checkout-platform; linked_projects: web-app,api-service,auth-core; session: feature-orchestrator; subagents: frontend-specialist/1:plan_locked:google,backend-specialist/1:plan_locked:claude,security-verifier/2:gate_approved:codex; targets: antigravity,claude,codex,opencode; max_cost_usd: 0.30"
+    description: "Full-stack checkout and auth feature workflow with frontend, backend, and security subagents"
+  alphabet [plan_locked, suite_dispatched, gate_approved, gate_denied, checks_green]
+  outputs [idle, active, paused, passing, done]
+  flow BUILD_PLAN:
+    output idle
+    kind initial
+    match plan_locked -> IMPLEMENT_FEATURE execute log
+  flow IMPLEMENT_FEATURE:
+    output active
+    match suite_dispatched -> SECURITY_GATE execute trace
+  flow SECURITY_GATE:
+    output paused
+    kind gate
+    pause [Bash, Edit, Task]
+    match gate_approved -> RUN_SUITE execute breakpoint
+    match gate_denied -> IMPLEMENT_FEATURE execute log
+  flow RUN_SUITE:
+    output passing
+    match checks_green -> DELIVERED execute log
+  flow DELIVERED:
+    output done
+    kind accept

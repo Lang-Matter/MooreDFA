@@ -1,0 +1,40 @@
+machine cost_evals_quals_gate kind moore:
+  meta:
+    owner: finops
+    c4_layer: 3
+    harness_family: google
+    qual_target: cost
+    provenance: "thread: finops-batch; linked_projects: search-indexer,api-service; session: finops-orchestrator; subagents: cost-auditor/1:dispatch_plan:google,economy-worker/2:cost_threshold_exceeded:claude; targets: antigravity,claude,codex,opencode; max_cost_usd: 0.15; max_ms: 2500"
+    description: "FinOps batch indexing and API synthesis budget gate with automatic economy tier downgrade"
+  alphabet [dispatch_plan, cost_within_budget, cost_threshold_exceeded, downgrade_tier_applied, hard_cap_breached, quals_certified]
+  outputs [idle, active, paused, pending, blocked, passing, done]
+  flow BUDGET_INIT:
+    output idle
+    kind initial
+    match dispatch_plan -> EXECUTE_SLICE execute log
+  flow EXECUTE_SLICE:
+    output active
+    match cost_within_budget -> EVAL_COST_GATE execute trace
+    match cost_threshold_exceeded -> ECONOMY_DOWNGRADE execute breakpoint
+  flow EVAL_COST_GATE:
+    output paused
+    kind gate
+    pause [Bash, Task]
+    match cost_within_budget -> QUAL_REPORT_READY execute log
+    match hard_cap_breached -> BUDGET_HALTED execute breakpoint
+  flow ECONOMY_DOWNGRADE:
+    output pending
+    kind gate
+    pause [Task]
+    match downgrade_tier_applied -> EVAL_COST_GATE execute trace
+    match hard_cap_breached -> BUDGET_HALTED execute log
+  flow BUDGET_HALTED:
+    output blocked
+    kind error
+    match downgrade_tier_applied -> ECONOMY_DOWNGRADE execute log
+  flow QUAL_REPORT_READY:
+    output passing
+    match quals_certified -> CERTIFIED_DONE execute log
+  flow CERTIFIED_DONE:
+    output done
+    kind accept

@@ -1,0 +1,8 @@
+#:schema ../plugin.schema.json
+id = "moore-automata"
+name = "Moore Automata"
+version = "0.1.0"
+contract = "1.22"
+description = "Moore Automata side panel: single Hollow Shell embed, canvas-stage quick link, harness attach, and theme toggle."
+capabilities = ["network", "embeds"]
+entry = "init.js"

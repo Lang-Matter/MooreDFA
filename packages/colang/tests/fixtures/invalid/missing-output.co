@@ -1,0 +1,6 @@
+machine bad_missing_output kind moore:
+  alphabet [go]
+  outputs [idle]
+  flow IDLE:
+    kind initial
+    match go -> IDLE

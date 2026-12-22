@@ -1,0 +1,11 @@
+machine bad_nondet kind moore:
+  alphabet [go]
+  outputs [idle, done]
+  flow IDLE:
+    output idle
+    kind initial
+    match go -> DONE
+    match go -> IDLE
+  flow DONE:
+    output done
+    kind accept

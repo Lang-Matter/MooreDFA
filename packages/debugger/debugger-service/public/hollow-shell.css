@@ -1,0 +1,2887 @@
+/* ============================================================================
+   Hollow OpenCode 1-or-2-Panel Shell — Archival Parchment & Dark Study Theme
+   Strict OpenCode recent-release minimalism:
+     - Closed Side Panel = 1 singular panel (#canvas-panel) filling workspace
+     - Open Side Panel   = strictly 2 panels (#canvas-panel + #inspector-panel)
+     - Zero nested card boxes; flat hairline dividers & generous open space
+     - Crisp 6px buttons (28px height, 530 weight); zero 999px capsule pills
+   Scoped strictly to html[data-shell="hollow"] — leaves ?legacy=1 & [data-embed].
+   ============================================================================ */
+
+/* Light Parchment Default (matter-web aligned) */
+html[data-shell="hollow"][data-theme="light"] {
+  --bg-canvas: #F5F2EB;
+  --bg-surface: #FAF8F4;
+  --bg-elevated: #EFECE3;
+  --bg-subtle: #E7E2D6;
+  --bg-hover: #E5DFD3;
+  --border-subtle: #DFD9CC;
+  --divider-hairline: rgba(31, 29, 26, 0.10);
+  --hairline-soft: rgba(31, 29, 26, 0.10);
+  --border-control: #787064;
+  --border-strong: #B8AF9E;
+  --text-primary: #1F1D1A;
+  --text-secondary: #433E37;
+  --text-muted: #5C564E;
+  --primary-bg: #1F1D1A;
+  --primary-fg: #FAF8F4;
+  --primary-hover: #36322D;
+  --accent: #9C4A2F;
+  --accent-strong: #824E19;
+  --accent-hover: #7D3922;
+  --accent-soft: #F3E2D8;
+  --accent-fg: #FAF8F4;
+  --success: #2A5C45;
+  --success-bg: #E3EFE8;
+  --success-border: rgba(42, 92, 69, 0.35);
+  --danger: #8A2D46;
+  --danger-solid: #9C3A53;
+  --danger-bg: #F2DCE1;
+  --danger-border: rgba(156, 58, 83, 0.42);
+  --warn: #7A4F1C;
+  --warn-bg: #F4E4C8;
+  --warn-border: rgba(130, 78, 25, 0.40);
+  --purple: #6B3E73;
+  --purple-bg: #EFE2F0;
+  --purple-border: rgba(107, 62, 115, 0.35);
+  --svg-stage-bg: #FAF8F4;
+  --svg-dot-grid: #D5CEC0;
+  --svg-edge: #3A3630;
+  --svg-edge-active: #9C4A2F;
+  --svg-edge-bp: #9C3A53;
+  --svg-pill-bg: #FAF8F4;
+  --svg-pill-border: #8B8275;
+  --step-badge-bg: #EFECE3;
+  --step-badge-border: #787064;
+  --step-badge-text: #1F1D1A;
+  --border-focus: #9C4A2F;
+  --bg-code: #EFECE3;
+  --text-on-accent: #FAF8F4;
+  --svg-entry-dot: #1F1D1A;
+  --svg-node-ink-bg: #FAF8F4;
+  --svg-node-ink-stroke: #1F1D1A;
+  --state-initial-fill: #DCE7F2;
+  --state-initial-stroke: #345E8A;
+  --state-normal-fill: #F4E4C8;
+  --state-normal-stroke: #824E19;
+  --state-gate-fill: #F2DCE1;
+  --state-gate-stroke: #9C3A53;
+  --state-accept-fill: #DCECE1;
+  --state-accept-stroke: #2A5C45;
+  --hatch-stroke: rgba(31, 29, 26, 0.13);
+  --hatch-accent: rgba(156, 74, 47, 0.12);
+  --hatch-success: rgba(42, 92, 69, 0.12);
+  --shadow-control: 0 1px 2px rgba(31, 29, 26, 0.06), 0 0 0 1px rgba(31, 29, 26, 0.05);
+  --paper-shadow: 0 1px 2px rgba(31, 29, 26, 0.03);
+  --menu-shadow: 0 8px 24px rgba(31, 29, 26, 0.12);
+
+  /* Bridge legacy debugger variables cleanly into parchment palette */
+  --bg: var(--bg-canvas);
+  --bg-page: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --surface-2: var(--bg-elevated);
+  --surface-hover: var(--bg-hover);
+  --border: var(--border-subtle);
+  --border-2: var(--border-strong);
+  --text: var(--text-primary);
+  --text-2: var(--text-secondary);
+  --muted: var(--text-muted);
+  --accent-bg: var(--accent-soft);
+  --ok: var(--success);
+  --ok-bg: var(--success-bg);
+}
+
+/* Dark Study (matter-web aligned) */
+html[data-shell="hollow"]:not([data-theme="light"]) {
+  --bg-canvas: #161513;
+  --bg-surface: #1E1C19;
+  --bg-elevated: #26231F;
+  --bg-subtle: #2E2A25;
+  --bg-hover: #312D28;
+  --border-subtle: #332F29;
+  --divider-hairline: rgba(237, 232, 222, 0.10);
+  --hairline-soft: rgba(237, 232, 222, 0.10);
+  --border-control: #8E867A;
+  --border-strong: #4A443C;
+  --text-primary: #EDE8DE;
+  --text-secondary: #C8C0B2;
+  --text-muted: #9E9688;
+  --primary-bg: #EDE8DE;
+  --primary-fg: #161513;
+  --primary-hover: #DCD5C7;
+  --accent: #D47A58;
+  --accent-strong: #E18E6D;
+  --accent-hover: #E18E6D;
+  --accent-soft: #38241C;
+  --accent-fg: #161513;
+  --success: #6EB292;
+  --success-bg: #1F3228;
+  --success-border: rgba(110, 178, 146, 0.38);
+  --danger: #E89BAE;
+  --danger-solid: #D97A92;
+  --danger-bg: #3D242B;
+  --danger-border: rgba(217, 130, 153, 0.45);
+  --warn: #E2B474;
+  --warn-bg: #392E1F;
+  --warn-border: rgba(207, 161, 99, 0.42);
+  --purple: #CDA6D9;
+  --purple-bg: #31243A;
+  --purple-border: rgba(205, 166, 217, 0.38);
+  --svg-stage-bg: #1E1C19;
+  --svg-dot-grid: #342F28;
+  --svg-edge: #B5ACA0;
+  --svg-edge-active: #D47A58;
+  --svg-edge-bp: #D97A92;
+  --svg-pill-bg: #26231F;
+  --svg-pill-border: #635B51;
+  --step-badge-bg: #2E2A25;
+  --step-badge-border: #6E655A;
+  --step-badge-text: #EDE8DE;
+  --border-focus: #D47A58;
+  --bg-code: #26231F;
+  --text-on-accent: #161513;
+  --svg-entry-dot: #EDE8DE;
+  --svg-node-ink-bg: #26231F;
+  --svg-node-ink-stroke: #EDE8DE;
+  --state-initial-fill: #243240;
+  --state-initial-stroke: #7FA4C8;
+  --state-normal-fill: #392E1F;
+  --state-normal-stroke: #CFA163;
+  --state-gate-fill: #3D242B;
+  --state-gate-stroke: #D98299;
+  --state-accept-fill: #213429;
+  --state-accept-stroke: #6EB292;
+  --hatch-stroke: rgba(237, 232, 222, 0.20);
+  --hatch-accent: rgba(217, 130, 95, 0.16);
+  --hatch-success: rgba(121, 184, 150, 0.14);
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(237, 232, 222, 0.08);
+  --paper-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  --menu-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+  --bg: var(--bg-canvas);
+  --bg-page: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --surface-2: var(--bg-elevated);
+  --surface-hover: var(--bg-hover);
+  --border: var(--border-subtle);
+  --border-2: var(--border-strong);
+  --text: var(--text-primary);
+  --text-2: var(--text-secondary);
+  --muted: var(--text-muted);
+  --accent-bg: var(--accent-soft);
+  --ok: var(--success);
+  --ok-bg: var(--success-bg);
+}
+
+/* Typography & Global Smooth Motion */
+html[data-shell="hollow"] {
+  --font-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
+  --ease-paper: cubic-bezier(0.2, 0, 0, 1);
+  --dur-paper: 160ms;
+  --r-pill: 6px;
+}
+
+html[data-shell="hollow"],
+html[data-shell="hollow"] body,
+html[data-shell="hollow"] .workbench,
+html[data-shell="hollow"] .panel {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html[data-shell="hollow"] body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Pencil & Paper Diagonal Hatch Helpers */
+html[data-shell="hollow"] .hs-hatch-accent {
+  background-color: var(--accent-soft);
+  background-image: repeating-linear-gradient(
+    -42deg,
+    transparent,
+    transparent 5px,
+    var(--hatch-accent) 5px,
+    var(--hatch-accent) 6.35px
+  );
+}
+
+html[data-shell="hollow"] .hs-hatch-neutral {
+  background-color: var(--bg-elevated);
+  background-image: repeating-linear-gradient(
+    -42deg,
+    transparent,
+    transparent 5px,
+    var(--hatch-stroke) 5px,
+    var(--hatch-stroke) 6.2px
+  );
+}
+
+html[data-shell="hollow"] .hs-hatch-success {
+  background-color: var(--success-bg);
+  background-image: repeating-linear-gradient(
+    -42deg,
+    transparent,
+    transparent 5px,
+    var(--hatch-success) 5px,
+    var(--hatch-success) 6.2px
+  );
+}
+
+/* ============================================================================
+   Band 1 — Calm 40px OpenCode Top Chrome (Zero Left Sidebar)
+   ============================================================================ */
+html[data-shell="hollow"] .topbar {
+  background: var(--bg-canvas);
+  border-bottom: 1px solid var(--divider-hairline);
+  box-shadow: none;
+  padding: 0 10px;
+  gap: 8px;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: 40px;
+  height: 40px;
+  overflow: hidden;
+}
+
+html[data-shell="hollow"] .brand-cluster {
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+html[data-shell="hollow"] .brand-title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+html[data-shell="hollow"] .brand-subtitle {
+  display: none;
+}
+
+html[data-shell="hollow"] .brand-mark {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+/* Non-button status indicators: OpenCode dot + flat inline text (zero pill ovals) */
+html[data-shell="hollow"] .status-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-left: 6px;
+  border-left: 1px solid var(--divider-hairline);
+}
+
+html[data-shell="hollow"] .status-cluster .status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: default;
+  white-space: nowrap;
+}
+
+html[data-shell="hollow"] .status-cluster .state-pill {
+  color: var(--text-primary);
+  font-weight: 550;
+}
+
+html[data-shell="hollow"] .status-cluster .state-pill::before,
+html[data-shell="hollow"] .status-cluster .freeze-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+html[data-shell="hollow"] .status-cluster .state-pill::before {
+  background: var(--accent);
+}
+
+html[data-shell="hollow"] .status-cluster .freeze-pill.is-live {
+  color: var(--text-secondary);
+}
+
+html[data-shell="hollow"] .status-cluster .freeze-pill.is-live::before {
+  background: var(--success);
+}
+
+html[data-shell="hollow"] .status-cluster .freeze-pill.is-frozen {
+  color: var(--warn);
+}
+
+html[data-shell="hollow"] .status-cluster .freeze-pill.is-frozen::before {
+  background: var(--warn);
+}
+
+html[data-shell="hollow"] .control-cluster {
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+html[data-shell="hollow"] .control-cluster:empty {
+  display: none;
+}
+
+/* Band 1 Strip */
+html[data-shell="hollow"] .hs-topstrip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border-top: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+html[data-shell="hollow"] .hs-topstrip::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-shell="hollow"] .hs-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* OpenCode Strict Chrome Buttons (6px radius, 28px height, 530 weight) */
+html[data-shell="hollow"] .hs-nav-btn,
+html[data-shell="hollow"] .hs-plugin-btn,
+html[data-shell="hollow"] .hs-mode-pill,
+html[data-shell="hollow"] .hs-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 530;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur-paper) var(--ease-paper), border-color var(--dur-paper) var(--ease-paper), color var(--dur-paper) var(--ease-paper);
+}
+
+html[data-shell="hollow"] .hs-nav-btn:hover,
+html[data-shell="hollow"] .hs-plugin-btn:hover,
+html[data-shell="hollow"] .hs-mode-pill:hover,
+html[data-shell="hollow"] .hs-seg-btn:hover,
+html[data-shell="hollow"] .hs-nav-btn:focus-visible,
+html[data-shell="hollow"] .hs-plugin-btn:focus-visible,
+html[data-shell="hollow"] .hs-mode-pill:focus-visible,
+html[data-shell="hollow"] .hs-seg-btn:focus-visible {
+  background: var(--bg-elevated);
+  border-color: var(--divider-hairline);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-overflow-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+html[data-shell="hollow"] .hs-overflow-menu {
+  position: fixed;
+  top: 46px;
+  right: 10px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 184px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--divider-hairline);
+  background: var(--bg-surface);
+  box-shadow: var(--menu-shadow);
+}
+
+html[data-shell="hollow"] .hs-overflow-menu[hidden] {
+  display: none !important;
+}
+
+html[data-shell="hollow"] .hs-nav-btn svg,
+html[data-shell="hollow"] .hs-plugin-btn svg,
+html[data-shell="hollow"] .hs-seg-btn svg,
+html[data-shell="hollow"] .hs-c4-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Horizontal Threads Tab Strip */
+html[data-shell="hollow"] .hs-threads-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 5px;
+  border-left: 1px solid var(--divider-hairline);
+  border-right: 1px solid var(--divider-hairline);
+  overflow: hidden;
+}
+
+html[data-shell="hollow"] .hs-threads-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+html[data-shell="hollow"] .hs-threads-strip::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-shell="hollow"] .hs-threads-label {
+  display: none;
+}
+
+html[data-shell="hollow"] .hs-thread-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background var(--dur-paper) var(--ease-paper), border-color var(--dur-paper) var(--ease-paper), color var(--dur-paper) var(--ease-paper);
+}
+
+html[data-shell="hollow"] .hs-thread-tab:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-thread-tab[aria-selected="true"] {
+  color: var(--text-primary);
+  border-color: var(--divider-hairline);
+  background: var(--bg-surface);
+  font-weight: 550;
+}
+
+/* Flat count readout — zero capsule pills */
+html[data-shell="hollow"] .hs-thread-proj-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+html[data-shell="hollow"] .hs-thread-tab[aria-selected="true"] .hs-thread-proj-count {
+  color: var(--text-secondary);
+}
+
+/* Right controls + Segmented 1-Panel | 2-Panel Toggle */
+html[data-shell="hollow"] .hs-right-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+html[data-shell="hollow"] .hs-right-controls .btn {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+html[data-shell="hollow"] .hs-right-controls .btn kbd {
+  display: none;
+}
+
+html[data-shell="hollow"] .hs-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--divider-hairline);
+  background: var(--bg-elevated);
+  gap: 2px;
+}
+
+html[data-shell="hollow"] .hs-seg-btn {
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+html[data-shell="hollow"] .hs-seg-btn[aria-pressed="true"] {
+  background: var(--bg-surface);
+  border-color: var(--divider-hairline);
+  color: var(--text-primary);
+  font-weight: 560;
+}
+
+html[data-shell="hollow"] .hs-mode-pill {
+  justify-content: flex-start;
+  border: 1px solid var(--divider-hairline);
+}
+
+html[data-shell="hollow"] .hs-mode-pill.is-on {
+  border-color: var(--success-border);
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+html[data-shell="hollow"] .hs-quals-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0 8px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  border: none;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Global Buttons — Strict OpenCode Ghost / Hairline / High-Contrast Ink */
+html[data-shell="hollow"] .btn-icon-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+html[data-shell="hollow"] .btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-primary);
+  border-radius: 6px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 530;
+  cursor: pointer;
+  transition: background var(--dur-paper) var(--ease-paper), border-color var(--dur-paper) var(--ease-paper), color var(--dur-paper) var(--ease-paper);
+}
+
+html[data-shell="hollow"] .btn:hover:not(:disabled),
+html[data-shell="hollow"] .btn:focus-visible:not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--divider-hairline);
+}
+
+html[data-shell="hollow"] .btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+html[data-shell="hollow"] .btn[aria-pressed="true"] {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .btn-primary {
+  background: var(--primary-bg);
+  border-color: var(--primary-bg);
+  color: var(--primary-fg);
+  box-shadow: var(--shadow-control);
+}
+
+html[data-shell="hollow"] .btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: var(--primary-fg);
+}
+
+html[data-shell="hollow"] .btn-danger {
+  background: transparent;
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+/* Transport Icons Group — Focus #2 (ALL 4 ALWAYS VISIBLE: Record, Pause, Debug, Run) */
+html[data-shell="hollow"] .hs-transport-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--divider-hairline);
+  background: var(--bg-elevated);
+  flex-shrink: 0;
+}
+
+html[data-shell="hollow"] .hs-transport-group .btn-icon-svg {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  min-width: 26px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-transport-group .btn-icon-svg:hover:not(:disabled) {
+  background: var(--bg-surface);
+  border-color: var(--divider-hairline);
+}
+
+html[data-shell="hollow"] #btn-icon-record {
+  color: var(--accent);
+}
+
+html[data-shell="hollow"] #btn-icon-record[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+html[data-shell="hollow"] #btn-icon-run {
+  color: var(--success);
+}
+
+html[data-shell="hollow"] #btn-icon-pause {
+  color: var(--warn);
+}
+
+html[data-shell="hollow"] #btn-icon-debug {
+  position: relative;
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-paused-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 14px;
+  text-align: center;
+  border: 1px solid var(--bg-surface);
+}
+
+/* Flat Badges (zero 999px pills anywhere in Hollow Shell) */
+html[data-shell="hollow"] .badge {
+  border-radius: 4px;
+  border: 1px solid var(--divider-hairline);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 1px 6px;
+}
+
+html[data-shell="hollow"] .badge-ok {
+  color: var(--success);
+  border-color: var(--success-border);
+  background: transparent;
+}
+
+html[data-shell="hollow"] .badge-warn {
+  color: var(--warn);
+  border-color: var(--warn-border);
+  background: transparent;
+}
+
+html[data-shell="hollow"] .badge-err {
+  color: var(--danger);
+  border-color: var(--danger-border);
+  background: transparent;
+}
+
+html[data-shell="hollow"] .badge-accent {
+  color: var(--accent);
+  border-color: var(--divider-hairline);
+  background: transparent;
+}
+
+/* Non-button liveness readout: OpenCode Checks row (7px dot + plain text) */
+html[data-shell="hollow"] .liveness-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: default;
+}
+
+html[data-shell="hollow"] .liveness-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  flex-shrink: 0;
+}
+
+html[data-shell="hollow"] .liveness-badge.is-warn {
+  color: var(--warn);
+  background: transparent;
+  border: none;
+}
+
+html[data-shell="hollow"] .liveness-badge.is-warn::before {
+  background: var(--warn);
+}
+
+/* ============================================================================
+   Whole-Shell Layout: Strictly 1 Panel (Closed) or 2 Panels (Open), 8px Gap
+   ============================================================================ */
+html[data-shell="hollow"] .workbench {
+  gap: 8px;
+  padding: 8px;
+  background: var(--bg-canvas);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  align-items: stretch;
+}
+
+html[data-shell="hollow"][data-panels="1"] .workbench {
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-shell="hollow"][data-panels="1"][data-active-panel="canvas"] #canvas-panel {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+html[data-shell="hollow"][data-panels="1"][data-active-panel="canvas"] #inspector-panel {
+  display: none !important;
+}
+
+html[data-shell="hollow"][data-panels="1"][data-active-panel="sidepanel"] #canvas-panel {
+  display: flex !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-shell="hollow"][data-panels="1"][data-active-panel="sidepanel"] #canvas-panel > :not(.hs-c4-bar) {
+  display: none !important;
+}
+
+html[data-shell="hollow"][data-panels="2"] .workbench {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+html[data-shell="hollow"][data-panels="2"] #canvas-panel {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+html[data-shell="hollow"][data-panels="2"] #inspector-panel {
+  flex: 0 0 360px;
+  width: 360px;
+  min-width: 340px;
+  max-width: 380px;
+  position: sticky;
+  top: 48px;
+  max-height: calc(100vh - 56px);
+}
+
+/* The ONLY Two Elevated Panels on Screen */
+html[data-shell="hollow"] .panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  box-shadow: var(--paper-shadow);
+}
+
+html[data-shell="hollow"] #canvas-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  min-height: calc(100vh - 56px);
+}
+
+/* ============================================================================
+   Band 2 — Slim 44px OpenCode Header Rail inside #canvas-panel (No Card Box)
+   ============================================================================ */
+html[data-shell="hollow"] .hs-c4-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  flex-wrap: nowrap;
+  min-height: 44px;
+  height: auto;
+  padding: 6px 12px;
+  border: none;
+  border-bottom: 1px solid var(--divider-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow-x: visible;
+  overflow-y: visible;
+}
+
+html[data-shell="hollow"] .hs-band2-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+html[data-shell="hollow"] .hs-band2-c4 {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+html[data-shell="hollow"] .hs-band2-exec {
+  margin-left: auto;
+}
+
+html[data-shell="hollow"] .hs-c4-bar > .hs-band2-group + .hs-band2-group,
+html[data-shell="hollow"] .hs-c4-bar > .hs-single-panel-bar {
+  padding-left: 8px;
+  border-left: 1px solid var(--divider-hairline);
+}
+
+html[data-shell="hollow"] .hs-c4-bar > .hs-band2-exec {
+  border-left: none;
+  padding-left: 0;
+}
+
+html[data-shell="hollow"] .hs-c4-bar .btn {
+  height: 26px;
+  min-height: 26px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 530;
+  border-radius: 6px;
+}
+
+html[data-shell="hollow"] .hs-c4-bar .btn kbd {
+  display: none;
+}
+
+html[data-shell="hollow"] .hs-c4-bar .btn-icon-svg {
+  width: 26px;
+  min-width: 26px;
+  padding: 0;
+}
+
+/* Open Side Panel button shown inside #canvas-panel header only when collapsed */
+html[data-shell="hollow"] .hs-sidepanel-open-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+html[data-shell="hollow"] .hs-sidepanel-open-btn:hover,
+html[data-shell="hollow"] .hs-sidepanel-open-btn:focus-visible {
+  background: var(--bg-elevated);
+  border-color: var(--divider-hairline);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"][data-panels="1"] .hs-sidepanel-open-btn {
+  display: inline-flex;
+}
+
+/* All 4 transport controls stay visible right in #canvas-panel header (Focus #2) */
+html[data-shell="hollow"] .hs-c4-bar .hs-c4-nav-icon {
+  width: 26px;
+  padding: 0;
+  justify-content: center;
+}
+
+html[data-shell="hollow"] .hs-c4-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 530;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur-paper) var(--ease-paper), border-color var(--dur-paper) var(--ease-paper), color var(--dur-paper) var(--ease-paper);
+}
+
+html[data-shell="hollow"] .hs-c4-btn:hover:not(:disabled),
+html[data-shell="hollow"] .hs-c4-btn:focus-visible:not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--divider-hairline);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-c4-btn[aria-expanded="true"] {
+  background: var(--bg-elevated);
+  border-color: var(--divider-hairline);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-c4-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+html[data-shell="hollow"] .hs-c4-breadcrumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: clamp(180px, 32vw, 440px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 2px;
+  scrollbar-width: none;
+}
+
+html[data-shell="hollow"] .hs-c4-breadcrumbs::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-shell="hollow"] .hs-c4-ellipsis {
+  padding: 0 1px;
+}
+
+html[data-shell="hollow"] .hs-c4-crumb {
+  display: inline-block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 140px;
+  height: 24px;
+  line-height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background var(--dur-paper) var(--ease-paper), border-color var(--dur-paper) var(--ease-paper), color var(--dur-paper) var(--ease-paper);
+}
+
+html[data-shell="hollow"] .hs-c4-crumb:hover,
+html[data-shell="hollow"] .hs-c4-crumb:focus-visible {
+  background: var(--bg-elevated);
+  border-color: var(--divider-hairline);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-c4-crumb.is-current {
+  flex: 0 0 auto;
+  max-width: 200px;
+  border-color: transparent;
+  color: var(--text-primary);
+  font-weight: 560;
+  background: var(--bg-elevated);
+}
+
+html[data-shell="hollow"] .hs-c4-sep {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 11px;
+  user-select: none;
+}
+
+/* ============================================================================
+   Main Singular Graph Interior (#svg-stage & #hs-c4-stage) — Zero Nested Boxes
+   ============================================================================ */
+html[data-shell="hollow"] .svg-stage {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: max(580px, calc(100vh - 154px));
+  padding: 20px 24px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+html[data-shell="hollow"] .svg-stage svg.automaton-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 440px;
+  max-height: calc(100vh - 200px);
+  max-width: 100%;
+}
+
+/* Subtle owner frame inside SVG so it never reads as a second nested box */
+html[data-shell="hollow"] .svg-c4-owner-frame {
+  opacity: 0.28 !important;
+  stroke: var(--border-strong) !important;
+}
+
+html[data-shell="hollow"] .svg-c4-owner-tag {
+  opacity: 0.72;
+}
+
+html[data-shell="hollow"] .svg-stage.has-single-owner {
+  border-color: transparent;
+}
+
+html[data-shell="hollow"] .svg-stage.has-single-owner .svg-c4-owner-frame,
+html[data-shell="hollow"] .svg-stage.has-single-owner .svg-c4-owner-tag {
+  display: none;
+}
+
+html[data-shell="hollow"] .svg-node-sub {
+  paint-order: stroke fill;
+  stroke: var(--svg-stage-bg, #FAF8F4);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+html[data-shell="hollow"] .svg-pill-tether {
+  fill: none;
+  stroke: var(--svg-pill-border);
+  stroke-width: 1px;
+  stroke-dasharray: 2 2;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* C4 Zoom Stage — continuous seamless surface inside #canvas-panel */
+html[data-shell="hollow"] .hs-c4-stage {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 28px 24px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  background-image: radial-gradient(var(--svg-dot-grid) 0.85px, transparent 0.85px);
+  background-size: 22px 22px;
+  position: relative;
+  min-height: max(580px, calc(100vh - 154px));
+}
+
+html[data-shell="hollow"] .hs-c4-owner-tag {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+html[data-shell="hollow"] .hs-c4-stage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--divider-hairline);
+}
+
+html[data-shell="hollow"] .hs-c4-stage-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-c4-stage-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+html[data-shell="hollow"] .hs-c4-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+html[data-shell="hollow"][data-panels="1"] .hs-c4-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+html[data-shell="hollow"] .hs-c4-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--divider-hairline);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-paper) var(--ease-paper), background-color var(--dur-paper) var(--ease-paper);
+}
+
+html[data-shell="hollow"] .hs-c4-card.is-disconnected {
+  border-style: dashed;
+  background: transparent;
+}
+
+html[data-shell="hollow"] .hs-c4-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+html[data-shell="hollow"] .hs-c4-card:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-elevated);
+}
+
+html[data-shell="hollow"] .hs-c4-card.is-selected {
+  border-color: var(--accent);
+}
+
+html[data-shell="hollow"] .hs-c4-card-level {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+html[data-shell="hollow"] .hs-c4-card-title {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-c4-card-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* ============================================================================
+   Fused Footer Strip (.stepper-dock) inside #canvas-panel (ZERO Detached Card)
+   ============================================================================ */
+html[data-shell="hollow"] .stepper-dock {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  min-height: 44px;
+  padding: 8px 16px;
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--divider-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-shell="hollow"] .stepper-dock .dock-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-shell="hollow"] .stepper-dock .dock-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  min-width: auto;
+}
+
+html[data-shell="hollow"] .stepper-dock .chip-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Outgoing event triggers — crisp OpenCode 6px hairline buttons */
+html[data-shell="hollow"] .stepper-dock .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  min-height: 26px;
+  min-width: 0;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--divider-hairline);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 530;
+  cursor: pointer;
+  transition: background var(--dur-paper) var(--ease-paper), border-color var(--dur-paper) var(--ease-paper);
+}
+
+html[data-shell="hollow"] .stepper-dock .chip:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+html[data-shell="hollow"] .stepper-dock .chip.is-active {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .stepper-dock .chip.is-bp {
+  background: transparent;
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+/* Current/active Time-Travel indicator: flat non-button OpenCode dot + text */
+html[data-shell="hollow"] #time-travel-bar .chip {
+  background: transparent;
+  border: 1px solid var(--divider-hairline);
+  color: var(--text-secondary);
+}
+
+html[data-shell="hollow"] #time-travel-bar .chip.is-active,
+html[data-shell="hollow"] #time-travel-bar .chip[aria-current="step"] {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 4px;
+  color: var(--text-primary);
+  font-weight: 550;
+  cursor: default;
+}
+
+html[data-shell="hollow"] #time-travel-bar .chip.is-active:hover,
+html[data-shell="hollow"] #time-travel-bar .chip[aria-current="step"]:hover {
+  background: transparent;
+  border: none;
+}
+
+html[data-shell="hollow"] #time-travel-bar .chip.is-active::before,
+html[data-shell="hollow"] #time-travel-bar .chip[aria-current="step"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   Below-the-Fold Moore Tables inside #canvas-panel (Unboxed Hairline Rules)
+   ============================================================================ */
+html[data-shell="hollow"] .moore-tables-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding: 0;
+  border-top: 1px solid var(--divider-hairline);
+  background: transparent;
+}
+
+html[data-shell="hollow"][data-panels="1"] .moore-tables-grid {
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+}
+
+html[data-shell="hollow"] .moore-tables-grid .subcard {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 20px;
+  min-width: 0;
+}
+
+html[data-shell="hollow"] .moore-tables-grid .subcard + .subcard {
+  border-top: 1px solid var(--divider-hairline);
+}
+
+html[data-shell="hollow"][data-panels="1"] .moore-tables-grid .subcard + .subcard {
+  border-top: none;
+  border-left: 1px solid var(--divider-hairline);
+}
+
+html[data-shell="hollow"] .subcard-title {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] #transition-table-wrap,
+html[data-shell="hollow"] #output-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+
+html[data-shell="hollow"] #transition-table-wrap {
+  position: relative;
+}
+
+html[data-shell="hollow"] #transition-table-wrap th:first-child,
+html[data-shell="hollow"] #transition-table-wrap td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--bg-surface);
+  z-index: 1;
+}
+
+html[data-shell="hollow"] #transition-table-wrap.hs-scrollable:not(.hs-scroll-end) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+}
+
+html[data-shell="hollow"] .moore-table,
+html[data-shell="hollow"] .data-table {
+  table-layout: auto !important;
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+
+html[data-shell="hollow"] .moore-table th,
+html[data-shell="hollow"] .data-table th {
+  white-space: nowrap;
+  min-width: 78px;
+  padding: 6px 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--divider-hairline);
+}
+
+html[data-shell="hollow"] .moore-table td,
+html[data-shell="hollow"] .data-table td {
+  white-space: nowrap;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  border-bottom: 1px solid var(--divider-hairline);
+}
+
+html[data-shell="hollow"] .cell-btn {
+  border-radius: 5px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 7px;
+  font-size: 11.5px;
+  border: 1px solid var(--divider-hairline);
+  background: transparent;
+}
+
+html[data-shell="hollow"] .cell-btn.is-reachable {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
+/* ============================================================================
+   Right Side Panel (#inspector-panel) — Second Panel Only, Flat Hairlines
+   ============================================================================ */
+html[data-shell="hollow"] #inspector-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+html[data-shell="hollow"] .hs-sidepanel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border-bottom: 1px solid var(--divider-hairline);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+html[data-shell="hollow"] .hs-sidepanel-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+html[data-shell="hollow"] .hs-sidepanel-title {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+html[data-shell="hollow"] .hs-sidepanel-sub {
+  display: none;
+}
+
+html[data-shell="hollow"] .hs-sidepanel-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--dur-paper) var(--ease-paper), border-color var(--dur-paper) var(--ease-paper), color var(--dur-paper) var(--ease-paper);
+}
+
+html[data-shell="hollow"] .hs-sidepanel-close:hover,
+html[data-shell="hollow"] .hs-sidepanel-close:focus-visible {
+  background: var(--bg-elevated);
+  border-color: var(--divider-hairline);
+  color: var(--text-primary);
+}
+
+/* OpenCode Quiet Tab Bar (5 crisp 6px tabs in one row) */
+html[data-shell="hollow"] #inspector-panel .tablist,
+html[data-shell="hollow"] .tablist {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 6px 10px;
+  background: transparent;
+  border-bottom: 1px solid var(--divider-hairline);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+html[data-shell="hollow"] #inspector-panel .tablist::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-shell="hollow"] .tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 530;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background var(--dur-paper) var(--ease-paper), color var(--dur-paper) var(--ease-paper);
+}
+
+html[data-shell="hollow"] .tab-btn:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .tab-btn[aria-selected="true"] {
+  color: var(--text-primary);
+  border-color: var(--divider-hairline);
+  background: var(--bg-elevated);
+  font-weight: 580;
+}
+
+html[data-shell="hollow"] #inspector-panel .tab-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px 16px;
+  gap: 0;
+  overflow-y: auto;
+}
+
+html[data-shell="hollow"] #inspector-panel .tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+html[data-shell="hollow"] #inspector-panel .tabpanel[hidden] {
+  display: none !important;
+}
+
+/* Flatten ALL inner sections in #inspector-panel — ZERO nested bordered cards */
+html[data-shell="hollow"] #inspector-panel .subcard {
+  border: none;
+  border-bottom: 1px solid var(--divider-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 14px 0;
+  gap: 10px;
+}
+
+html[data-shell="hollow"] #inspector-panel .subcard:last-child {
+  border-bottom: none;
+}
+
+html[data-shell="hollow"] #inspector-panel .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+html[data-shell="hollow"] #inspector-panel .kpi-box {
+  border: none;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  padding: 8px 10px;
+}
+
+html[data-shell="hollow"] #inspector-panel .list-item,
+html[data-shell="hollow"] #inspector-panel .preset-card {
+  border: none;
+  border-bottom: 1px solid var(--divider-hairline);
+  border-radius: 0;
+  background: transparent;
+  padding: 7px 0;
+}
+
+html[data-shell="hollow"] #inspector-panel .list-item:last-child,
+html[data-shell="hollow"] #inspector-panel .preset-card:last-child {
+  border-bottom: none;
+}
+
+html[data-shell="hollow"] #inspector-panel .code-block {
+  border: none;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  padding: 10px;
+}
+
+html[data-shell="hollow"] #inspector-panel .select,
+html[data-shell="hollow"] #inspector-panel .input {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--divider-hairline);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+/* Clean labeled outer Group Containers inside #inspector-panel (Side Panel -> Group -> Sub-sections) */
+html[data-shell="hollow"] .hs-sp-outer-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 12px 0 6px;
+}
+
+html[data-shell="hollow"] .hs-sp-outer-group {
+  border-radius: 8px;
+  border: 1px solid var(--divider-hairline);
+  background: var(--bg-elevated);
+  padding: 2px 12px;
+}
+
+html[data-shell="hollow"] .hs-sp-group {
+  border: none;
+  border-bottom: 1px solid var(--divider-hairline);
+  border-radius: 0;
+  background: transparent;
+  padding: 10px 0;
+}
+
+html[data-shell="hollow"] .hs-sp-group:last-child {
+  border-bottom: none;
+}
+
+html[data-shell="hollow"] .hs-sp-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  padding: 2px 0;
+}
+
+html[data-shell="hollow"] .hs-sp-summary::-webkit-details-marker {
+  display: none;
+}
+
+html[data-shell="hollow"] .hs-sp-summary::after {
+  content: "▾";
+  font-size: 11px;
+  color: var(--text-muted);
+  transition: transform var(--dur-paper) var(--ease-paper);
+}
+
+html[data-shell="hollow"] .hs-sp-group:not([open]) .hs-sp-summary::after {
+  transform: rotate(-90deg);
+}
+
+html[data-shell="hollow"] .hs-sp-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+/* Hide legacy duplicate #preset-chips pill row visually while preserving DOM API */
+html[data-shell="hollow"] #preset-chips {
+  display: none !important;
+}
+
+/* Keep legacy #automaton-name focusable for "/" shortcut without duplicating picker */
+html[data-shell="hollow"] .hs-sr-select {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Unified Grouped Machine Selector (in #canvas-panel header) + Portaled Flyout */
+html[data-shell="hollow"] .hs-machine-selector {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 136px;
+  max-width: 210px;
+  flex-shrink: 1;
+}
+
+html[data-shell="hollow"] .hs-machine-picker-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--divider-hairline);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 530;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur-paper) var(--ease-paper), border-color var(--dur-paper) var(--ease-paper);
+}
+
+html[data-shell="hollow"] .hs-machine-picker-btn:hover,
+html[data-shell="hollow"] .hs-machine-picker-btn:focus-visible {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+html[data-shell="hollow"] .hs-machine-picker-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-shell="hollow"] .hs-machine-flyout {
+  position: fixed;
+  top: 90px;
+  left: 16px;
+  z-index: 220;
+  width: 280px;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--divider-hairline);
+  background: var(--bg-surface);
+  box-shadow: var(--menu-shadow);
+  max-height: min(420px, calc(100vh - 110px));
+  overflow-y: auto;
+}
+
+html[data-shell="hollow"] .hs-machine-flyout[hidden] {
+  display: none !important;
+}
+
+html[data-shell="hollow"] .hs-machine-cat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+html[data-shell="hollow"] .hs-machine-cat-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-machine-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 0 6px 8px;
+}
+
+html[data-shell="hollow"] .hs-machine-cat-list[hidden] {
+  display: none !important;
+}
+
+html[data-shell="hollow"] .hs-machine-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-height: 26px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 480;
+  text-align: left;
+  cursor: pointer;
+}
+
+html[data-shell="hollow"] .hs-machine-item:hover,
+html[data-shell="hollow"] .hs-machine-item:focus-visible {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-machine-item.is-active {
+  background: var(--bg-elevated);
+  border-color: var(--divider-hairline);
+  color: var(--text-primary);
+  font-weight: 560;
+}
+
+html[data-shell="hollow"] .hs-machine-item-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+html[data-shell="hollow"] .hs-checks-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  background: transparent;
+}
+
+/* Reparented legacy .nl-author-bar, #nl-input, and .canvas-toolbar flattened */
+html[data-shell="hollow"] .nl-author-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+html[data-shell="hollow"] .nl-author-bar .nl-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html[data-shell="hollow"] #nl-input.nl-input {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+html[data-shell="hollow"] #nl-input > div {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+
+html[data-shell="hollow"] #nl-input > div > .dock-label {
+  grid-column: 1 / -1;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  min-width: 0;
+  margin-top: 2px;
+}
+
+html[data-shell="hollow"] #nl-input > div > select.select {
+  width: 100% !important;
+  min-width: 0 !important;
+  flex: none !important;
+}
+
+html[data-shell="hollow"] #nl-input > div > button.btn {
+  grid-column: 1 / -1;
+  width: 100%;
+  border: 1px solid var(--divider-hairline);
+  background: var(--bg-surface);
+}
+
+html[data-shell="hollow"] #nl-input > div > button.btn:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+html[data-shell="hollow"] #nl-input > #structured-summary,
+html[data-shell="hollow"] #structured-summary {
+  display: block !important;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  padding-top: 2px;
+}
+
+html[data-shell="hollow"] .canvas-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-shell="hollow"] .canvas-toolbar .toolbar-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+html[data-shell="hollow"] .canvas-toolbar .toolbar-group .btn {
+  width: 100%;
+  border: 1px solid var(--divider-hairline);
+  background: var(--bg-surface);
+  font-size: 11.5px;
+  height: 28px;
+}
+
+html[data-shell="hollow"] .canvas-toolbar .toolbar-group .btn:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+html[data-shell="hollow"] .canvas-toolbar .toolbar-hint {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+html[data-shell="hollow"] .hs-canvas-c4-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+html[data-shell="hollow"] .canvas-toolbar[hidden],
+html[data-shell="hollow"] .moore-tables-grid[hidden],
+html[data-shell="hollow"] .stepper-dock[hidden],
+html[data-shell="hollow"] .svg-stage[hidden],
+html[data-shell="hollow"] .hs-c4-stage[hidden],
+html[data-shell="hollow"] .hs-canvas-c4-note[hidden] {
+  display: none !important;
+}
+
+/* Status indicator inside Plugins dialog (flat dot + text, zero pills) */
+html[data-shell="hollow"] .hs-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  white-space: nowrap;
+}
+
+html[data-shell="hollow"] .hs-status-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+html[data-shell="hollow"] .hs-status-badge.is-running {
+  color: var(--success);
+}
+
+html[data-shell="hollow"] .hs-status-badge.is-running::before {
+  background: var(--success);
+}
+
+/* Plugins Dialog */
+html[data-shell="hollow"] .hs-plugins-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 8px;
+}
+
+html[data-shell="hollow"] .hs-plugin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border: none;
+  border-bottom: 1px solid var(--divider-hairline);
+  border-radius: 0;
+  background: transparent;
+}
+
+html[data-shell="hollow"] .hs-plugin-row:last-child {
+  border-bottom: none;
+}
+
+/* Inline Hook Dry-Run error feedback & Command Palette empty state */
+html[data-shell="hollow"] .hs-inline-error {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+html[data-shell="hollow"] .hs-cmdk-empty {
+  padding: 18px 12px;
+  text-align: center;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+/* ============================================================================
+   1-Panel Inline Switcher & Responsive Breakpoints
+   ============================================================================ */
+html[data-shell="hollow"] .hs-single-panel-bar {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 0 0 8px;
+  background: transparent;
+  border-left: 1px solid var(--divider-hairline);
+}
+
+@media (max-width: 1360px) {
+  html[data-shell="hollow"] .hs-c4-bar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 44px;
+    padding: 6px 12px;
+    gap: 6px 10px;
+    overflow-x: visible;
+    overflow-y: visible;
+  }
+  html[data-shell="hollow"] .hs-c4-bar > .hs-band2-group + .hs-band2-group,
+  html[data-shell="hollow"] .hs-c4-bar > .hs-single-panel-bar {
+    padding-left: 0;
+    border-left: none;
+  }
+  html[data-shell="hollow"] .hs-band2-exec {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 1040px) {
+  html[data-shell="hollow"][data-panels="2"] .workbench {
+    flex-direction: column;
+  }
+  html[data-shell="hollow"][data-panels="2"] #inspector-panel {
+    flex: 0 0 auto;
+    position: static;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+  }
+}
+
+@media (max-width: 900px) {
+  html[data-shell="hollow"] .hs-single-panel-bar {
+    display: flex !important;
+  }
+  html[data-shell="hollow"][data-panels="2"] .workbench {
+    flex-direction: column !important;
+  }
+  html[data-shell="hollow"][data-panels="2"] #inspector-panel {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  html[data-shell="hollow"][data-active-panel="canvas"] #inspector-panel {
+    display: none !important;
+  }
+  html[data-shell="hollow"][data-active-panel="sidepanel"] #canvas-panel {
+    display: flex !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  html[data-shell="hollow"][data-active-panel="sidepanel"] #canvas-panel > :not(.hs-c4-bar) {
+    display: none !important;
+  }
+  html[data-shell="hollow"] .workbench {
+    padding: 6px;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  html[data-shell="hollow"] #canvas-panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  html[data-shell="hollow"] .hs-c4-bar {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  html[data-shell="hollow"] .hs-band2-c4 {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+  html[data-shell="hollow"] .hs-c4-breadcrumbs {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+  html[data-shell="hollow"] .hs-c4-crumb.is-current {
+    max-width: 160px;
+  }
+  html[data-shell="hollow"] .hs-band2-machine {
+    flex: 1 1 140px;
+    min-width: 120px;
+    max-width: 260px;
+  }
+  html[data-shell="hollow"] .hs-machine-selector {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  html[data-shell="hollow"] .hs-band2-exec {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 100%;
+    margin-left: 0;
+  }
+  html[data-shell="hollow"] .hs-single-panel-bar {
+    border-left: none;
+    padding-left: 0;
+    flex-shrink: 0;
+  }
+  html[data-shell="hollow"] .svg-stage,
+  html[data-shell="hollow"] .hs-c4-stage {
+    min-height: 340px;
+    padding: 12px 10px;
+  }
+  html[data-shell="hollow"] .svg-stage svg.automaton-svg {
+    min-height: 280px;
+    max-height: none;
+  }
+  html[data-shell="hollow"] .hs-c4-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  html[data-shell="hollow"] .topbar {
+    height: auto;
+    min-height: 40px;
+    flex-wrap: wrap;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+  html[data-shell="hollow"] .brand-cluster,
+  html[data-shell="hollow"] .status-cluster {
+    display: none;
+  }
+  html[data-shell="hollow"] .hs-topstrip {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    overflow-x: visible;
+  }
+  html[data-shell="hollow"] .hs-nav-group .hs-nav-btn span {
+    display: none;
+  }
+  html[data-shell="hollow"] .hs-threads-wrap {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: 100%;
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--divider-hairline);
+    padding: 2px 0;
+  }
+  html[data-shell="hollow"] .hs-right-controls {
+    flex-wrap: nowrap;
+    margin-left: auto;
+  }
+  html[data-shell="hollow"] .hs-c4-bar .toolbar-hint,
+  html[data-shell="hollow"] .toolbar-hint {
+    display: none;
+  }
+  html[data-shell="hollow"] .hs-c4-grid,
+  html[data-shell="hollow"][data-panels="1"] .hs-c4-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1100px) {
+  html[data-shell="hollow"][data-panels="1"] .moore-tables-grid {
+    grid-template-columns: 1fr;
+  }
+  html[data-shell="hollow"][data-panels="1"] .moore-tables-grid .subcard + .subcard {
+    border-left: none;
+    border-top: 1px solid var(--divider-hairline);
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-shell="hollow"] .hs-c4-bar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  html[data-shell="hollow"] .hs-band2-c4 {
+    flex: 1 1 100%;
+  }
+  html[data-shell="hollow"] .hs-band2-machine {
+    flex: 1 1 0%;
+    min-width: 0;
+    max-width: none;
+  }
+  html[data-shell="hollow"] .hs-band2-author {
+    flex: 0 0 auto;
+  }
+  html[data-shell="hollow"] .hs-single-panel-bar {
+    flex: 1 1 auto;
+  }
+  html[data-shell="hollow"] .hs-sidepanel-open-btn {
+    flex: 0 0 auto;
+  }
+  html[data-shell="hollow"] .hs-band2-exec {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  html[data-shell="hollow"] .hs-c4-bar .btn {
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  html[data-shell="hollow"] .svg-step-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  html[data-shell="hollow"] .hs-segmented,
+  html[data-shell="hollow"] .hs-panel-toggle {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-shell="hollow"] *,
+  html[data-shell="hollow"] *::before,
+  html[data-shell="hollow"] *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* C2B-02 / C2B-06: graph zoom controls and long-state-ID containment */
+#active-state-pill {
+  display: inline-block;
+  max-width: min(46vw, 360px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+#outgoing-chips .chip,
+#time-travel-bar .chip {
+  display: inline-block;
+  max-width: min(100%, 320px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+#transition-table-wrap th:first-child,
+#transition-table-wrap td:first-child {
+  max-width: 9.5rem;
+}
+#transition-table-wrap td:first-child .mono-text,
+#output-table-wrap td:first-child .mono-text {
+  display: block;
+  max-width: 8.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+#transition-table-wrap .cell-btn,
+#output-table-wrap .cell-btn {
+  display: inline-block;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.zoom-controls {
+  margin-left: auto;
+  align-items: center;
+}
+.zoom-controls .btn {
+  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  #active-state-pill {
+    max-width: 42vw;
+  }
+  #transition-table-wrap th:first-child,
+  #transition-table-wrap td:first-child {
+    max-width: 6.5rem;
+  }
+  #transition-table-wrap td:first-child .mono-text,
+  #output-table-wrap td:first-child .mono-text {
+    max-width: 5.5rem;
+  }
+}
+/* Batch B — Cycle 1 UI/a11y/overflow/polish fixes (#161-#164) */
+html[data-shell="hollow"] {
+  color-scheme: light;
+  scrollbar-color: var(--border-control) var(--bg-subtle);
+  scrollbar-width: thin;
+}
+
+html[data-shell="hollow"]:not([data-theme="light"]) {
+  color-scheme: dark;
+  scrollbar-color: #6E655A #26231F;
+}
+
+html[data-shell="hollow"] *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html[data-shell="hollow"] *::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+}
+
+html[data-shell="hollow"] *::-webkit-scrollbar-thumb {
+  background: var(--border-control);
+  border: 2px solid var(--bg-subtle);
+  border-radius: 5px;
+}
+
+html[data-shell="hollow"]:not([data-theme="light"]) *::-webkit-scrollbar-track {
+  background: #26231F;
+}
+
+html[data-shell="hollow"]:not([data-theme="light"]) *::-webkit-scrollbar-thumb {
+  background: #6E655A;
+  border-color: #26231F;
+}
+
+html[data-shell="hollow"] .hs-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+html[data-shell="hollow"] .hs-skip-link:focus,
+html[data-shell="hollow"] .hs-skip-link:focus-visible {
+  left: 8px;
+  top: 8px;
+}
+
+html[data-shell="hollow"] h1.brand-title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+html[data-shell="hollow"] ::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+html[data-shell="hollow"] .btn,
+html[data-shell="hollow"] .hs-c4-btn,
+html[data-shell="hollow"] .hs-c4-crumb,
+html[data-shell="hollow"] .hs-sidepanel-close,
+html[data-shell="hollow"] .hs-sidepanel-open-btn,
+html[data-shell="hollow"] .hs-machine-picker-btn,
+html[data-shell="hollow"] .tab-btn,
+html[data-shell="hollow"] .hs-thread-tab,
+html[data-shell="hollow"] .hs-seg-btn,
+html[data-shell="hollow"] .select,
+html[data-shell="hollow"] .input,
+html[data-shell="hollow"] .stepper-dock .chip {
+  border-color: var(--border-control);
+}
+
+html[data-shell="hollow"] .btn:focus-visible,
+html[data-shell="hollow"] .tab-btn:focus-visible,
+html[data-shell="hollow"] .hs-thread-tab:focus-visible,
+html[data-shell="hollow"] .select:focus-visible,
+html[data-shell="hollow"] .input:focus-visible,
+html[data-shell="hollow"] .stepper-dock .chip:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+html[data-shell="hollow"] .hs-seg-btn {
+  height: 24px;
+  min-height: 24px;
+  min-width: 24px;
+}
+
+html[data-shell="hollow"] input[type="checkbox"],
+html[data-shell="hollow"] input[type="radio"],
+html[data-shell="hollow"] [role="switch"] {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+html[data-shell="hollow"] .hs-threads-wrap {
+  overflow: hidden;
+}
+
+html[data-shell="hollow"] .hs-thread-tab {
+  max-width: 190px;
+  min-width: 0;
+}
+
+html[data-shell="hollow"] .hs-thread-tab > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-shell="hollow"] #panel-debug .list-item,
+html[data-shell="hollow"] #panel-debug .subcard {
+  min-width: 0;
+}
+
+html[data-shell="hollow"] #panel-debug .select,
+html[data-shell="hollow"] #panel-debug select {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-shell="hollow"] #panel-spec .list-scroll {
+  max-height: none;
+  overflow-y: visible;
+}
+
+html[data-shell="hollow"] #canvas-panel {
+  position: relative;
+}
+
+html[data-shell="hollow"] #canvas-panel .toast-region {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  max-width: min(360px, calc(100% - 32px));
+  z-index: 40;
+}
+
+html[data-shell="hollow"] .hs-band2-exec {
+  height: 32px;
+  min-height: 32px;
+  align-items: center;
+}
+
+html[data-shell="hollow"] #inspector-panel .tablist,
+html[data-shell="hollow"] .tablist {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  gap: 1px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+html[data-shell="hollow"] .tab-btn {
+  padding: 0 8px;
+  min-width: 0;
+}
+
+html[data-shell="hollow"] .stepper-dock .chip:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] #time-travel-bar .chip:hover:not(.is-active):not([aria-current="step"]):not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] #step-counter,
+html[data-shell="hollow"] .status-pill,
+html[data-shell="hollow"] .hs-thread-proj-count,
+html[data-shell="hollow"] .kpi-val,
+html[data-shell="hollow"] .mono-text,
+html[data-shell="hollow"] #time-travel-bar .chip,
+html[data-shell="hollow"] .cell-btn,
+html[data-shell="hollow"] .hs-c4-crumb {
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-shell="hollow"] .hs-c4-crumb {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-shell="hollow"] #panel-xray {
+  min-width: 0;
+}
+
+@media (max-width: 1360px) {
+  html[data-shell="hollow"] .hs-band2-exec {
+    height: auto;
+    min-height: 32px;
+  }
+}
+
+html[data-shell="hollow"] .hs-mailbox-badge {
+  display: inline-block;
+  margin-left: 4px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+html[data-shell="hollow"] .hs-mailbox-badge[hidden] {
+  display: none;
+}
+
+html[data-shell="hollow"] .hs-mailbox-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 18px;
+  overflow-y: auto;
+  min-width: 0;
+}
+
+html[data-shell="hollow"] .hs-mailbox-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+html[data-shell="hollow"] .hs-mailbox-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+html[data-shell="hollow"] .hs-mailbox-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+html[data-shell="hollow"] .hs-mailbox-view-btn {
+  appearance: none;
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+html[data-shell="hollow"] .hs-mailbox-view-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+html[data-shell="hollow"] .hs-mailbox-view-btn:hover {
+  background: var(--bg-hover);
+}
+
+html[data-shell="hollow"] .hs-mailbox-view-btn:focus-visible,
+html[data-shell="hollow"] .hs-mailbox-action:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+html[data-shell="hollow"] .hs-mailbox-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+html[data-shell="hollow"] .hs-mailbox-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-surface);
+}
+
+html[data-shell="hollow"] .hs-mailbox-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+html[data-shell="hollow"] .hs-mailbox-form input,
+html[data-shell="hollow"] .hs-mailbox-form select,
+html[data-shell="hollow"] .hs-mailbox-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border-control);
+  border-radius: 4px;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 12px;
+  min-height: 24px;
+}
+
+html[data-shell="hollow"] .hs-mailbox-form textarea {
+  min-height: 54px;
+  resize: vertical;
+}
+
+html[data-shell="hollow"] .hs-mailbox-form input:focus-visible,
+html[data-shell="hollow"] .hs-mailbox-form select:focus-visible,
+html[data-shell="hollow"] .hs-mailbox-form textarea:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+html[data-shell="hollow"] .hs-mailbox-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+html[data-shell="hollow"] .hs-mailbox-feedback {
+  min-height: 15px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+html[data-shell="hollow"] .hs-mailbox-feedback.is-error {
+  color: var(--danger);
+}
+
+html[data-shell="hollow"] .hs-mailbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-shell="hollow"] .hs-mailbox-empty {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 6px 2px;
+}
+
+html[data-shell="hollow"] .hs-mailbox-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  padding: 8px 10px;
+}
+
+html[data-shell="hollow"] .hs-mailbox-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+html[data-shell="hollow"] .hs-mailbox-topic {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+html[data-shell="hollow"] .hs-mailbox-pills {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+html[data-shell="hollow"] .hs-mailbox-pill {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+html[data-shell="hollow"] .hs-mailbox-pill.is-queued,
+html[data-shell="hollow"] .hs-mailbox-kind {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+html[data-shell="hollow"] .hs-mailbox-pill.is-acked {
+  border-color: var(--border-control);
+  color: var(--text-muted);
+}
+
+html[data-shell="hollow"] .hs-mailbox-pill.is-failed {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+html[data-shell="hollow"] .hs-mailbox-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+html[data-shell="hollow"] .hs-mailbox-body {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+html[data-shell="hollow"] .hs-mailbox-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+html[data-shell="hollow"] .hs-mailbox-action {
+  min-height: 24px;
+}
+
+@media (max-width: 1100px) {
+  html[data-shell="hollow"] .hs-mailbox-form-row {
+    grid-template-columns: 1fr;
+  }
+}

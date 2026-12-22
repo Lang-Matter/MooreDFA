@@ -1,0 +1,21 @@
+{
+  "name": "omc-hook-debugger",
+  "displayName": "OMC Hook Debugger",
+  "version": "1.0.0",
+  "description": "Static auditor and live subprocess dry-run debugger for Claude Code hooks, Mods (register.js), and .claude/settings.json with regex/anchor diagnostics, latency profiling, and fail-closed verification.",
+  "author": {
+    "name": "OMA x OMC Diagnostics Lab"
+  },
+  "license": "MIT",
+  "keywords": [
+    "hooks",
+    "debugger",
+    "dry-run",
+    "mod",
+    "audit",
+    "diagnostics",
+    "latency",
+    "mcp"
+  ],
+  "mcpServers": "./.mcp.json"
+}

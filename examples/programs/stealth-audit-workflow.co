@@ -1,0 +1,28 @@
+machine stealth_audit_workflow kind moore:
+  meta:
+    owner: security
+    c4_layer: 4
+    harness_family: anthropic
+    qual_target: time-to-delivery
+    provenance: "stealth: true; thread: soc2-compliance; linked_projects: auth-core,billing-api; session: compliance-observer; subagents: audit-logger/1:change_recorded:claude; targets: claude,codex,antigravity,opencode; max_ms: 3000"
+    description: "Non-blocking compliance change-audit trail across auth-core and billing-api"
+  alphabet [build_started, change_recorded, policy_flagged, build_verified]
+  outputs [idle, active, pending, done]
+  flow AWAIT_BUILD:
+    output idle
+    kind initial
+    match build_started -> RECORD_CHANGES execute log
+  flow RECORD_CHANGES:
+    output active
+    kind gate
+    pause [Bash, Write]
+    match change_recorded -> RECORD_CHANGES execute trace
+    match policy_flagged -> FLAGGED_REVIEW execute log
+    match build_verified -> AUDIT_SIGNED execute log
+  flow FLAGGED_REVIEW:
+    output pending
+    match change_recorded -> RECORD_CHANGES execute trace
+    match build_verified -> AUDIT_SIGNED execute log
+  flow AUDIT_SIGNED:
+    output done
+    kind accept

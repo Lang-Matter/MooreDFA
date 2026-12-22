@@ -1,0 +1,23 @@
+machine liveness_split kind moore:
+  meta:
+    owner: diagnostics
+    description: "Separates unreachable states, reachable sinks and livelock cycles"
+  alphabet [go, retry, finish]
+  outputs [idle, running, done, stuck, orphan]
+  flow START:
+    output idle
+    kind initial
+    match go -> DEAD_END execute log
+    match finish -> SINK execute log
+  flow DEAD_END:
+    output stuck
+    match retry -> START execute log
+  flow SINK:
+    output stuck
+  flow FINISHED:
+    output done
+    kind accept
+    match finish -> START execute log
+  flow ORPHAN:
+    output orphan
+    match finish -> FINISHED execute log

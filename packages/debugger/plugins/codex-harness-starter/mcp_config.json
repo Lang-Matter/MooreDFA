@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "moore": {
+      "command": "bun",
+      "args": [
+        "scripts/moore-c4-mcp-entry.mjs"
+      ]
+    }
+  }
+}

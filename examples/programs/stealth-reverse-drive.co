@@ -1,0 +1,35 @@
+machine stealth_reverse_drive kind moore:
+  meta:
+    owner: devops
+    c4_layer: 4
+    harness_family: opencode
+    qual_target: time-to-delivery
+    provenance: "stealth: true; thread: ci-pipeline; linked_projects: web-app,checkout-worker; session: pipeline-orchestrator; subagents: build-watcher/1:job_started:opencode; targets: opencode,claude,codex,antigravity; max_ms: 2500"
+    description: "Background CI pipeline runner with non-blocking build observation and optional production release gate escalation"
+  alphabet [job_started, artifact_queued, escalate_review, review_approved, deploy_clean]
+  outputs [idle, active, pending, paused, done]
+  flow INGEST_EVENTS:
+    output idle
+    kind initial
+    match job_started -> PATCH_HANDOFF execute log
+  flow PATCH_HANDOFF:
+    output active
+    kind gate
+    pause [Bash, Edit]
+    match artifact_queued -> STAGE_ARTIFACT execute trace
+    match escalate_review -> GATE_REVIEW execute breakpoint
+    match deploy_clean -> DEPLOYED execute log
+  flow STAGE_ARTIFACT:
+    output pending
+    match job_started -> PATCH_HANDOFF execute trace
+    match escalate_review -> GATE_REVIEW execute breakpoint
+    match deploy_clean -> DEPLOYED execute log
+  flow GATE_REVIEW:
+    output paused
+    kind gate
+    pause [Bash, Edit, Write]
+    match review_approved -> PATCH_HANDOFF execute log
+    match deploy_clean -> DEPLOYED execute log
+  flow DEPLOYED:
+    output done
+    kind accept

@@ -1,0 +1,38 @@
+machine forking_ab_hypothesis kind moore:
+  meta:
+    owner: backend
+    c4_layer: 5
+    harness_family: google
+    qual_target: objective-quality
+    provenance: "thread: query-optimization; linked_projects: api-service,db-migrations; session: perf-orchestrator; subagents: cache-engineer/1:try_strategy_a:claude,sql-tuning-engineer/1:try_strategy_b:codex; targets: antigravity,claude,codex,opencode; max_cost_usd: 0.25"
+    description: "Database query and cache A/B optimization workflow with deterministic replay verification"
+  alphabet [freeze_checkpoint, try_strategy_a, try_strategy_b, replay_verified, branch_failed, promote_winner]
+  outputs [idle, paused, active, passing, failing, done]
+  flow BASELINE_READY:
+    output idle
+    kind initial
+    match freeze_checkpoint -> SNAPSHOT_FROZEN execute log
+  flow SNAPSHOT_FROZEN:
+    output paused
+    kind gate
+    pause [Bash]
+    match try_strategy_a -> CANDIDATE_A_FAST execute trace
+    match try_strategy_b -> CANDIDATE_B_STRICT execute trace
+  flow CANDIDATE_A_FAST:
+    output active
+    match replay_verified -> REPLAY_HASH_VERIFIED execute log
+    match branch_failed -> HYPOTHESIS_REJECTED execute log
+  flow CANDIDATE_B_STRICT:
+    output active
+    match replay_verified -> REPLAY_HASH_VERIFIED execute log
+    match branch_failed -> HYPOTHESIS_REJECTED execute log
+  flow REPLAY_HASH_VERIFIED:
+    output passing
+    match promote_winner -> WINNER_PROMOTED execute log
+  flow HYPOTHESIS_REJECTED:
+    output failing
+    kind error
+    match freeze_checkpoint -> SNAPSHOT_FROZEN execute trace
+  flow WINNER_PROMOTED:
+    output done
+    kind accept

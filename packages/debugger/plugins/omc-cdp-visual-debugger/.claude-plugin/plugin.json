@@ -1,0 +1,22 @@
+{
+  "name": "omc-cdp-visual-debugger",
+  "displayName": "OMC CDP Visual Debugger",
+  "version": "1.0.0",
+  "description": "Zero-mock Chrome DevTools Protocol (CDP) live visual X-Ray debugger with real Performance.getMetrics, bounding-box & z-index inspection, time-travel SQLite WAL snapshots, and DOM mutation tracing.",
+  "author": {
+    "name": "OMA x OMC DevTools Lab"
+  },
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "cdp",
+    "chrome-devtools",
+    "visual-debugger",
+    "xray",
+    "playwright",
+    "mutation-observer",
+    "performance",
+    "mcp"
+  ],
+  "mcpServers": "./.mcp.json"
+}

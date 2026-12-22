@@ -1,0 +1,9 @@
+node_modules/
+data/
+*.sqlite*
+_tmp/
+.serena/
+.env
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

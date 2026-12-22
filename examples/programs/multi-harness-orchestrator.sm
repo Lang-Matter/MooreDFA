@@ -1,0 +1,86 @@
+{
+  "sm": "0.1",
+  "name": "multi-harness-orchestrator",
+  "description": "Full-stack checkout and auth feature workflow coordinating frontend, backend, and security subagents across web-app, api-service, and auth-core.",
+  "machineKind": "moore",
+  "initialState": "BUILD_PLAN",
+  "events": [
+    "plan_locked",
+    "suite_dispatched",
+    "gate_approved",
+    "gate_denied",
+    "checks_green"
+  ],
+  "states": [
+    {
+      "id": "BUILD_PLAN",
+      "kind": "initial",
+      "output": "idle",
+      "label": "Draft Architecture Plan"
+    },
+    {
+      "id": "IMPLEMENT_FEATURE",
+      "kind": "normal",
+      "output": "active",
+      "label": "Implement UI & API Slice"
+    },
+    {
+      "id": "SECURITY_GATE",
+      "kind": "normal",
+      "output": "paused",
+      "label": "Security & Migration Gate"
+    },
+    {
+      "id": "RUN_SUITE",
+      "kind": "normal",
+      "output": "passing",
+      "label": "Integration Suite Green"
+    },
+    {
+      "id": "DELIVERED",
+      "kind": "accept",
+      "output": "done",
+      "label": "Feature Delivered"
+    }
+  ],
+  "transitions": [
+    { "from": "BUILD_PLAN", "to": "IMPLEMENT_FEATURE", "event": "plan_locked", "action": "log" },
+    { "from": "IMPLEMENT_FEATURE", "to": "SECURITY_GATE", "event": "suite_dispatched", "action": "trace" },
+    { "from": "SECURITY_GATE", "to": "RUN_SUITE", "event": "gate_approved", "action": "breakpoint" },
+    { "from": "SECURITY_GATE", "to": "IMPLEMENT_FEATURE", "event": "gate_denied", "action": "log" },
+    { "from": "RUN_SUITE", "to": "DELIVERED", "event": "checks_green", "action": "log" }
+  ],
+  "extensions": {
+    "moore": {
+      "thread": {
+        "id": "checkout-platform",
+        "linkedProjects": ["web-app", "api-service", "auth-core"]
+      },
+      "session": {
+        "id": "feature-orchestrator",
+        "depth": 0,
+        "isOrchestrator": true,
+        "harness": "antigravity",
+        "stealth": false,
+        "subagents": [
+          { "role": "frontend-specialist", "depth": 1, "trigger": "plan_locked", "harness": "antigravity" },
+          { "role": "backend-specialist", "depth": 1, "trigger": "plan_locked", "harness": "claude" },
+          { "role": "security-verifier", "depth": 2, "trigger": "gate_approved", "harness": "codex" }
+        ]
+      },
+      "targets": ["antigravity", "claude", "codex", "opencode"],
+      "stateMeta": {
+        "BUILD_PLAN": { "runtimeKind": "initial", "breakpointTools": [], "costUsd": 0.01, "latencyMs": 120 },
+        "IMPLEMENT_FEATURE": { "runtimeKind": "normal", "breakpointTools": [], "costUsd": 0.02, "latencyMs": 200 },
+        "SECURITY_GATE": { "runtimeKind": "gate", "breakpointTools": ["Bash", "Edit", "Task"], "costUsd": 0.07, "latencyMs": 850 },
+        "RUN_SUITE": { "runtimeKind": "normal", "breakpointTools": [], "costUsd": 0.03, "latencyMs": 320 },
+        "DELIVERED": { "runtimeKind": "accept", "breakpointTools": [], "costUsd": 0.005, "latencyMs": 90 }
+      },
+      "quals": [
+        { "id": "objective-quality", "minScore": 0.95 },
+        { "id": "cost", "maxCostUsd": 0.30 },
+        { "id": "time-to-delivery", "maxMs": 5000 }
+      ]
+    }
+  }
+}

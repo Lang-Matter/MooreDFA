@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "omc-cdp-visual-debugger": {
+      "command": "bun",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/cdp-debugger-mcp.mjs"
+      ]
+    }
+  }
+}

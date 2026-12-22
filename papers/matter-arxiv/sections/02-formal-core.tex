@@ -1,0 +1,56 @@
+\section{Formal model: Matter Core}
+\label{sec:formal}
+
+Matter Core (\texttt{packages/core-model}) establishes a single vocabulary shared across runtime adapters, compilers, and inspection surfaces. Naming in \texttt{packages/core-model/src/core-objects.ts} follows a three-tier priority order: computational-theory terminology first, ``Oh My X'' harness terminology second, and general industry tool terms third.
+
+\subsection{Computational models and canonical core objects}
+\texttt{COMPUTATIONAL\_MODELS} enumerates 9 computational models: Deterministic Finite Automaton (\texttt{dfa}), Nondeterministic Finite Automaton (\texttt{nfa}), Moore Machine (\texttt{moore}), Mealy Machine (\texttt{mealy}), Statechart (\texttt{statechart}), Turing Machine (\texttt{turing}), Pushdown Automaton (\texttt{pda}), Formal Grammar (\texttt{grammar}), and Natural Language Grammar (\texttt{natural-language}) \cite{moore1956gedanken,mealy1955method,harel1987statecharts,turing1936computable,chomsky1956three,hopcroft2001automata,sipser2012theory}. \texttt{CORE\_OBJECTS} defines 77 canonical objects indexed by stable kebab-case identifiers and mapped across 8 harness-family label dictionaries (\texttt{claude}, \texttt{omc}, \texttt{oma}, \texttt{omx}, \texttt{omc-desktop}, \texttt{opencode}, \texttt{codex}, and \texttt{antigravity}).
+
+\subsection{Moore transducer definition and determinism invariants}
+\begin{definition}[Core Moore transducer]
+Following Moore's formulation \cite{moore1956gedanken}, a Matter Core workflow specification is a finite deterministic Moore transducer
+\[
+  M = (Q, \Sigma, \Gamma, \delta, \lambda, q_0),
+\]
+where $Q$ is a finite nonempty set of states, $\Sigma$ is a finite nonempty input alphabet of discrete event symbols, $\Gamma$ is a finite nonempty output alphabet, $\delta : Q \times \Sigma \rightharpoonup Q$ is a deterministic (possibly partial) transition function, $\lambda : Q \to \Gamma$ is a total state-output function depending solely on the present state, and $q_0 \in Q$ is the unique initial state.
+\end{definition}
+
+For runtime authoring with acceptance targets and tool-pausing breakpoints, \texttt{core-objects.ts} (line~136) extends $M$ to
+\[
+  M_{\mathrm{ext}} = (Q, \Sigma, \Gamma, \delta, \lambda, q_0, F, B),
+\]
+where $F \subseteq Q$ denotes optional accepting states and $B$ denotes optional breakpoint tool configurations attached to states.
+
+\begin{proposition}[Input-word determinism]
+Let $M = (Q, \Sigma, \Gamma, \delta, \lambda, q_0)$ be a Moore transducer and let $w = \sigma_1 \sigma_2 \cdots \sigma_k \in \Sigma^*$ be a finite input word such that $\delta(q_{i-1}, \sigma_i)$ is defined for all $1 \le i \le k$. By induction on $k$, both the state sequence $(q_0, q_1, \ldots, q_k)$ and the emitted output sequence $(\lambda(q_0), \lambda(q_1), \ldots, \lambda(q_k))$ are uniquely determined by $(M, w)$.
+\end{proposition}
+\begin{proof}
+For $k = 0$, the unique sequence is $(q_0)$ with output $(\lambda(q_0))$. Assuming uniqueness for prefix $\sigma_1 \cdots \sigma_{i-1}$ ending in $q_{i-1}$, single-valuedness of $\delta$ fixes a unique successor $q_i = \delta(q_{i-1}, \sigma_i)$, and totality/single-valuedness of $\lambda$ fixes a unique output $\lambda(q_i) \in \Gamma$.
+\end{proof}
+
+\begin{proposition}[UI-abstraction invariance]
+Let $\pi_1$ and $\pi_2$ be two host projections (for example, a headless CLI, a 1-panel shell, a 2-panel web view, or an MCP bridge) that map the same input word $w \in \Sigma^*$ onto $M$ without mutating $(Q, \Sigma, \Gamma, \delta, \lambda, q_0)$. Then the underlying state and output traces produced under $\pi_1$ and $\pi_2$ are identical.
+\end{proposition}
+\begin{proof}
+Neither the domain nor the codomain of $\delta$ or $\lambda$ contains UI layout state, viewport tokens, or vendor harness identifiers. Hence any projection that faithfully delivers the same symbol sequence $w$ induces the same sequence of applications of $\delta$ and $\lambda$ from $q_0$.
+\end{proof}
+
+These elementary properties motivate the Matter Core rule that formal tuple terminology remains in specifications and API schemas while end-user interface chrome stays uncluttered. Notice that Proposition~2.2 holds only as far as harness adapters faithfully translate vendor hook events into the declared alphabet $\Sigma$; measuring adapter event-drop or mislabeling rates in live multi-harness sessions remains an empirical open task (Section~\ref{sec:security}).
+
+\subsection{Frozen three-qual evaluation catalog}
+Optimization and budget tracking in \texttt{packages/core-model/src/options.ts} lock exactly three workflow qualities in \texttt{WORKFLOW\_QUAL\_CATALOG} (aliased as \texttt{QUAL\_CATALOG}), summarized in Table~\ref{tab:quals}. \texttt{validateQualTargets} rejects unknown quality identifiers and non-finite or out-of-bounds numeric caps while stripping absent optional caps.
+
+\begin{table}[h]
+\centering
+\caption{Frozen \texttt{WORKFLOW\_QUAL\_CATALOG} defined in \texttt{packages/core-model/src/options.ts}.}
+\label{tab:quals}
+\begin{tabularx}{\textwidth}{@{}llllrX@{}}
+\toprule
+ID & Short label & Direction & Unit & Default cap & Meaning \\
+\midrule
+\texttt{objective-quality} & Quality & \texttt{higher} & \texttt{score} & 100 & Attainment of objective, acceptance criteria, and review gates. \\
+\texttt{time-to-delivery} & Time & \texttt{lower} & \texttt{ms} & 300{,}000 & Elapsed time from request to verified delivery. \\
+\texttt{cost} & Cost & \texttt{lower} & \texttt{usd} & 2 & Token, compute, and monetary spend for the work. \\
+\bottomrule
+\end{tabularx}
+\end{table}

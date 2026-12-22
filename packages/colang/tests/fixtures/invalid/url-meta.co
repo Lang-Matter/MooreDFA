@@ -1,0 +1,9 @@
+machine bad_url kind moore:
+  meta:
+    description: "https://example.com/payload"
+  alphabet [go]
+  outputs [idle]
+  flow IDLE:
+    output idle
+    kind initial
+    match go -> IDLE

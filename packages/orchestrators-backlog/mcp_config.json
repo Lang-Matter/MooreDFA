@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "gobp": {
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-NonInteractive",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${PLUGIN_ROOT}/bin/gobp-launcher.ps1",
+        "-DataDir",
+        "${PLUGIN_DATA}"
+      ],
+      "env": {
+        "DO_NOT_TRACK": "1"
+      }
+    }
+  }
+}

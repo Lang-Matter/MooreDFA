@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml xmlns="http://www.w3.org/2005/07/scxml"
+       xmlns:moore="https://agentic-resources.dev/ns/moore"
+       version="1.0"
+       initial="PLAN_MIGRATION"
+       moore:name="live-debugging-breakpoints"
+       moore:machineKind="moore"
+       moore:thread="billing-migrations"
+       moore:linkedProjects="billing-api,db-migrations"
+       moore:session="migration-orchestrator"
+       moore:harness="claude"
+       moore:targets="claude,antigravity,codex,opencode"
+       moore:subagents="sql-inspector@1:migration_staged:antigravity,rollback-verifier@2:migration_approved:claude"
+       moore:quals="objective-quality,cost,time-to-delivery"
+       moore:maxCostUsd="0.25"
+       moore:maxMs="4500">
+  <state id="PLAN_MIGRATION" moore:kind="initial" moore:output="idle" moore:label="Plan Schema Migration" moore:costUsd="0.01" moore:latencyMs="100">
+    <transition event="migration_staged" target="REVIEW_DDL_GATE" moore:breakpoint="true" />
+  </state>
+  <state id="REVIEW_DDL_GATE" moore:kind="gate" moore:output="paused" moore:label="Review DDL &amp; Shell Gate" moore:breakpointTools="Bash,Edit,Write" moore:costUsd="0.03" moore:latencyMs="350">
+    <transition event="migration_approved" target="CHECKPOINT_SAVED" moore:action="trace" />
+    <transition event="migration_denied" target="ROLLBACK_HALT" moore:action="log" />
+  </state>
+  <state id="CHECKPOINT_SAVED" moore:kind="normal" moore:output="passing" moore:label="Verified Checkpoint Saved" moore:costUsd="0.02" moore:latencyMs="180">
+    <transition event="smoke_passed" target="DEPLOYED" moore:action="log" />
+  </state>
+  <state id="ROLLBACK_HALT" moore:kind="error" moore:output="blocked" moore:label="Halted Before DDL Apply" moore:costUsd="0.01" moore:latencyMs="90">
+    <transition event="migration_staged" target="REVIEW_DDL_GATE" moore:action="trace" />
+  </state>
+  <final id="DEPLOYED" moore:kind="accept" moore:output="done" moore:label="Migration Deployed" moore:costUsd="0.005" moore:latencyMs="60" />
+</scxml>

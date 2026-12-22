@@ -1,0 +1,29 @@
+machine quals_cost kind moore:
+  meta:
+    owner: quals
+    c4_layer: 5
+    harness_family: moore
+    qual_target: cost
+    description: "Cost-qualified workflow with a budget gate"
+  alphabet [request, budget_ok, budget_exceeded, delivered]
+  outputs [ready, paused, over_budget, done]
+  flow READY:
+    output ready
+    kind initial
+    match request -> BUDGET_GATE execute log
+  flow BUDGET_GATE:
+    output paused
+    kind gate
+    pause [Bash]
+    match budget_ok -> WORK execute trace
+    match budget_exceeded -> OVER_BUDGET execute breakpoint
+  flow WORK:
+    output ready
+    match delivered -> DONE execute trace
+  flow OVER_BUDGET:
+    output over_budget
+    kind error
+    match request -> BUDGET_GATE execute log
+  flow DONE:
+    output done
+    kind accept

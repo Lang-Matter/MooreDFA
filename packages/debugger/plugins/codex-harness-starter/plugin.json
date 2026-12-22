@@ -1,0 +1,22 @@
+{
+  "name": "moore-codex",
+  "displayName": "Moore Automata Codex Starter",
+  "version": "1.0.0",
+  "description": "Non-breaking Codex TUI/GUI starter adapter for Moore Automata (.sm / .scxml / .co programs, PreToolUse gates, stealth reverse-driving, and C4 MCP navigation).",
+  "author": {
+    "name": "Agentic Resources"
+  },
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "moore-automata",
+    "codex",
+    "state-machine",
+    "debugger",
+    "hooks",
+    "c4"
+  ],
+  "skills": [
+    "./skills"
+  ]
+}

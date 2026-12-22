@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "description": "Scoped release trains: the core runtime ships in lockstep, while harness plugins and panels keep independent SemVer and are checked for intra-package manifest consistency.",
+  "releaseTrains": {
+    "core": {
+      "mode": "lockstep",
+      "version": "1.0.0",
+      "primary": {
+        "path": "package.json",
+        "format": "json"
+      },
+      "lockstep": [
+        {
+          "path": "package.json",
+          "format": "json"
+        },
+        {
+          "path": "packages/installer-core/package.json",
+          "format": "json"
+        },
+        {
+          "path": "packages/core-model/package.json",
+          "format": "json"
+        },
+        {
+          "path": "packages/debugger/debugger-service/package.json",
+          "format": "json"
+        }
+      ],
+      "derived": [
+        "packages/debugger/debugger-service/hooks/moore-c4-mcp.mjs"
+      ]
+    }
+  },
+  "packages": {
+    "orchestrators-backlog": {
+      "path": "packages/orchestrators-backlog",
+      "version": "1.0.0",
+      "primary": {
+        "path": "package.json",
+        "format": "json"
+      },
+      "manifests": [
+        {
+          "path": "package.json",
+          "format": "json"
+        },
+        {
+          "path": "plugin.json",
+          "format": "json"
+        },
+        {
+          "path": "gui/plugin.toml",
+          "format": "toml"
+        }
+      ],
+      "derived": [
+        "scripts/install-opencode.ts"
+      ]
+    },
+    "plugin": {
+      "path": "packages/plugin",
+      "version": "0.1.0",
+      "primary": {
+        "path": "package.json",
+        "format": "json"
+      },
+      "manifests": [
+        {
+          "path": "package.json",
+          "format": "json"
+        }
+      ],
+      "derived": [
+        "opencode/lib/config.ts",
+        "scripts/install-opencode.ts"
+      ]
+    },
+    "desktop-panel": {
+      "path": "packages/desktop-panel",
+      "version": "0.1.0",
+      "primary": {
+        "path": "package.json",
+        "format": "json"
+      },
+      "manifests": [
+        {
+          "path": "package.json",
+          "format": "json"
+        },
+        {
+          "path": "plugin.toml",
+          "format": "toml"
+        }
+      ]
+    },
+    "terminal-attach": {
+      "path": "dev/mount/terminal-attach",
+      "version": "0.1.0",
+      "primary": {
+        "path": "package.json",
+        "format": "json"
+      },
+      "manifests": [
+        {
+          "path": "package.json",
+          "format": "json"
+        }
+      ]
+    },
+    "agy-cdp-visual-debugger": {
+      "path": "packages/debugger/plugins/agy-cdp-visual-debugger",
+      "version": "1.0.0",
+      "primary": {
+        "path": "plugin.json",
+        "format": "json"
+      },
+      "manifests": [
+        {
+          "path": "plugin.json",
+          "format": "json"
+        }
+      ]
+    },
+    "omc-cdp-visual-debugger": {
+      "path": "packages/debugger/plugins/omc-cdp-visual-debugger",
+      "version": "1.0.0",
+      "primary": {
+        "path": ".claude-plugin/plugin.json",
+        "format": "json"
+      },
+      "manifests": [
+        {
+          "path": ".claude-plugin/plugin.json",
+          "format": "json"
+        }
+      ],
+      "derived": [
+        "scripts/cdp-debugger-mcp.mjs"
+      ]
+    },
+    "omc-hook-debugger": {
+      "path": "packages/debugger/plugins/omc-hook-debugger",
+      "version": "1.0.0",
+      "primary": {
+        "path": ".claude-plugin/plugin.json",
+        "format": "json"
+      },
+      "manifests": [
+        {
+          "path": ".claude-plugin/plugin.json",
+          "format": "json"
+        }
+      ],
+      "derived": [
+        "scripts/hook-debugger-mcp.mjs"
+      ]
+    }
+  }
+}

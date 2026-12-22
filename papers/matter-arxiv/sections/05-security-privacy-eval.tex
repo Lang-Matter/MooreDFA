@@ -1,0 +1,67 @@
+\section{Security, privacy, and evaluation}
+\label{sec:security}
+
+Matter enforces local-first containment across publishing, secret redaction, network binding, subprocess execution, and program parsing. Table~\ref{tab:matter-security} maps each control to the exact source file inspected at commit \texttt{7fd8fc6}.
+
+\begin{table}[h]
+\centering
+\caption{Security and privacy invariants verified in \texttt{Agentic-Resources/moore-automata} at commit \texttt{7fd8fc6}.}
+\label{tab:matter-security}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+Control & Source location & Enforced invariant \\
+\midrule
+Local-first publish & \texttt{packages/plugin/opencode/lib/config.ts:76-77} & \texttt{MOORE\_PUBLISH} defaults to \texttt{"local"}; only an explicit \texttt{"push"} value enables remote evidence pushes. \\
+Linear-time redaction & \texttt{packages/core-model/src/redact-secrets.ts} & Forward scan over PEM private-key \texttt{BEGIN} headers replaces closed and unclosed blocks in linear time, preventing catastrophic backtracking on 64\,KiB adversarial inputs. \\
+Loopback-only binding & \texttt{debugger-service/server.ts:154-156,674} & \texttt{assertLoopbackBindHost} permits only \texttt{127.0.0.1} or \texttt{::1}, rejecting non-loopback hostnames at startup. \\
+256-bit local auth & \texttt{debugger-service/server.ts:168,697} & Generates 32-byte (\texttt{crypto.randomBytes(32)}) hex Bearer session tokens and base64url tickets for local API access. \\
+Content Security Policy & \texttt{debugger-service/server.ts:148} & Sets \texttt{default-src 'self'}, \texttt{script-src 'self'}, \texttt{object-src 'none'}, \texttt{base-uri 'self'}, and loopback-scoped \texttt{connect-src}/\texttt{frame-src}/\texttt{frame-ancestors}. \\
+Hidden subprocesses & \texttt{eval-runner-bridge.ts}, \texttt{harness-prober.ts} & Passes \texttt{windowsHide: true} on spawned child processes so Windows desktop hosts do not flash console windows. \\
+Zero-RCE Colang / SM & \texttt{colang/src/\{types,verify,emit-sm\}.ts} & Rejects executable/prototype keys (including \texttt{exec}, \texttt{eval}, \texttt{shell}, \texttt{script}, \texttt{fetch}, \texttt{url}, \texttt{\_\_proto\_\_}, \texttt{constructor}, \texttt{prototype}, and \texttt{on*} handlers) and forbidden URI/UNC schemes (\texttt{data:}, \texttt{file:}, \texttt{http(s):}, \texttt{ftp:}, \texttt{wss?:}, \texttt{javascript:}, \texttt{vbscript:}, \texttt{\textbackslash\textbackslash}) both on input and via post-emit \texttt{scanEmittedSafety}. \\
+Non-destructive staging & \texttt{docs/guide/05-portable-harness-programs.md} & Portable program loader supports \texttt{--dry-run} planning, preserves existing plugin configs/comments, and writes byte-for-byte rollback manifests under \texttt{.moore/backups/}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Executed test verification on \texttt{origin/dev-feat} (\texttt{7fd8fc6})}
+During preparation of this draft, the package test suites below were executed directly via Bun in the authoring worktree on Windows. Every pass, fail, assertion count, and failure cause is reported verbatim in Table~\ref{tab:matter-tests}.
+
+\begin{table}[h]
+\centering
+\caption{Exact \texttt{bun test} results executed on \texttt{origin/dev-feat} (\texttt{7fd8fc6}) during preprint drafting.}
+\label{tab:matter-tests}
+\begin{tabularx}{\textwidth}{@{}lrrrrX@{}}
+\toprule
+Suite command target & Files & Pass & Fail & \texttt{expect()} & Notes on observed failures \\
+\midrule
+\texttt{packages/colang/tests} & 3 & 24 & 0 & 772 & 227\,ms. Covers 10 valid fixtures, 16 adversarial negative fixtures, \texttt{.sm v0} parity, and static package guards. \\
+\texttt{packages/core-model} & 5 & 31 & 0 & 2{,}366 & 1.68\,s. Covers \texttt{QUAL\_CATALOG}, 64\,KiB linear redaction test, and \texttt{verify-formal-docs --check}. \\
+\texttt{debugger-service/tests} & 30 & 157 & 1 & 3{,}499 & 36.57\,s. One failure: live Chrome CDP visual diff test (\texttt{Epoch 5}) without an attached browser. \\
+\texttt{packages/debugger} & 32 & 159 & 9 & 3{,}533 & 44.89\,s. Four live-CDP Chrome tests plus five \texttt{omc-hook-debugger} tests expecting host \texttt{.claude/} and \texttt{plugins/omc-automaton-ide/} paths. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These counts validate local unit invariants, static rejection rules, and canonical serialization parity; they do not establish end-to-end user productivity or cross-harness task-completion gains. Notably, the \texttt{debugger-service} and \texttt{packages/debugger} runs overlap (the former is a 30-file subset of the latter's 32 files) and must not be summed.
+
+\subsection{Local empirical benchmarks}
+Table~\ref{tab:matter-bench} summarizes the reproducible benchmark suite under \texttt{papers/matter-arxiv/benchmarks/}. All measured rows were produced by running \texttt{bun papers/matter-arxiv/benchmarks/run-all.mjs} on 2026-12-21 at commit \texttt{142709f} (Bun 1.5.0, Linux kernel 6.18.58.1-microsoft-standard-WSL2, AMD Ryzen 7 4800H, x64). Each timed point performs warmup followed by 20--40 individual samples with \texttt{performance.now()} and reports median and p95 (R type 7 linear-interpolation quantiles); raw per-sample JSON and a Markdown summary are stored under \texttt{papers/matter-arxiv/benchmarks/results/} (\texttt{summary.md}, \texttt{summary.json}, \texttt{environment.json}, and one JSON file per claim). Evidence paths in Table~\ref{tab:matter-bench} are relative to \texttt{papers/matter-arxiv/}.
+
+No live multi-harness productivity or cost claim is made. \texttt{M-OVERHEAD} is a local in-process and loopback HTTP microbenchmark on \texttt{127.0.0.1}, not a live harness measurement; its unguarded baseline is direct \texttt{AutomatonDebuggerStore.step()} and human think time is excluded. \texttt{M-ADAPTER-FIDELITY} remains unmeasured because authenticated live runs across Claude Code, Codex, OpenCode, Antigravity, and Turing were not available in this authoring environment. Note that \texttt{docs/branding.md} mentions a target \texttt{<2ms} in-browser specimen interaction; that figure remains a design goal rather than a measured result in this worktree.
+
+\begin{table}[h]
+\centering
+\caption{Empirical benchmark matrix for Matter Core and Moore Colang v0 (measured runs at commit \texttt{142709f}; evidence paths relative to \texttt{papers/matter-arxiv/}).}
+\label{tab:matter-bench}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+ID & Reproducible measurement protocol & Result and evidence \\
+\midrule
+\texttt{M-COLANG-PERF} & Median/p95 compile + SHA-256 identity latency for valid \texttt{.co} programs scaling from 4 to 256 states and 2{,}048 transitions. & Measured: 16/16 valid programs compiled with \texttt{ok:true} and deterministic SHA-256 identity. Medians 0.21--3.03\,ms for 4--64 states; 17.99--23.08\,ms for 256 states; max point 256 states/2{,}048 transitions (53{,}638\,B source) median 23.08\,ms, p95 62.64\,ms. Evidence: \url{benchmarks/results/m-colang-perf.json}. \\
+\texttt{M-REDACT-SCALE} & Runtime scaling of \texttt{redactSecrets} across 1\,KiB to 1\,MiB adversarial PEM/token inputs confirming linear growth. & Measured: 4 adversarial vectors $\times$ 5 sizes. Medians 0.027--0.042\,ms (1\,KiB), 0.95--1.68\,ms (64\,KiB), 16.99--42.72\,ms (1\,MiB); log-log slopes 0.85--1.13 (threshold $\leq$ 1.5); deterministic output checksums; no catastrophic backtracking. Evidence: \url{benchmarks/results/m-redact-scale.json}. \\
+\texttt{M-IMAGE-DEDUP} & SQLite byte footprint of 1, 10, 50, and 100 State Images per machine quantifying \texttt{config}-layer deduplication. & Measured: final SQLite DB 61{,}440\,B baseline; 61{,}440\,B (1), 126{,}976\,B (10), 823{,}296\,B (50), 2{,}686{,}976\,B (100; 26{,}869.8\,B/image). Config layer stored once at every size (1{,}399\,B vs 139{,}900\,B naive at 100 images; 138{,}501\,B saved); all images distinct and inspect-verified; \texttt{state\_images} metadata/frames JSON dominates DB growth. Evidence: \url{benchmarks/results/m-image-dedup.json}. \\
+\texttt{M-ADAPTER-FIDELITY} & Event-translation accuracy and dropped-event rate across live Claude Code, Codex, OpenCode, Antigravity, and Turing runs. & Not measured (limited): live runs across Claude Code, Codex, OpenCode, Antigravity, and Turing were not feasible in this authoring environment; no accuracy or drop-rate numbers are claimed. Requires live per-harness event capture and ground-truth logs. Evidence: \url{benchmarks/results/m-adapter-fidelity.json} (limitation record only). \\
+\texttt{M-OVERHEAD} & Added hook/gate wall-clock latency and \texttt{cost}/\texttt{time-to-delivery} qual deltas compared to unguarded harness executions. & Measured local loopback microbenchmark only: unguarded in-process \texttt{store.step()} median 0.3315\,ms (p95 1.1161\,ms); guarded in-process step with pause/resolve gate median 1.4082\,ms (p95 2.2313\,ms; $\Delta$ 1.0767\,ms); loopback HTTP dispatch step median 2.7538\,ms (p95 5.3870\,ms; $\Delta$ 2.4223\,ms). No live harness or \texttt{cost}/\texttt{time-to-delivery} qual deltas measured. Evidence: \url{benchmarks/results/m-overhead.json}. \\
+\bottomrule
+\end{tabularx}
+\end{table}

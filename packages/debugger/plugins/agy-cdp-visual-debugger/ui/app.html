@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGY CDP Visual Debugger MCP App</title>
+  <script>
+    (function () {
+      var q = new URLSearchParams(window.location.search).get("theme"), saved = null;
+      try { saved = localStorage.getItem("agy-cdp-theme"); } catch (e) {}
+      var pref = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.theme = q === "light" || q === "dark" ? q : (saved === "light" || saved === "dark" ? saved : pref);
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0b1019;
+      --surface: #121a29;
+      --surface-2: #192438;
+      --border: #26354f;
+      --fg: #eaf1fb;
+      --muted: #8ea2c2;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+      --layer: #a78bfa;
+      --radius: 9px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      --bg: #f4f7fc;
+      --surface: #ffffff;
+      --surface-2: #eef3fa;
+      --border: #d2ddeb;
+      --fg: #0f172a;
+      --muted: #4b5d78;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --ok: #059669;
+      --warn: #d97706;
+      --danger: #e11d48;
+      --layer: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: 12.5px; line-height: 1.45; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .header h1 { margin: 0; font-size: 14px; font-weight: 650; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono); font-size: 11px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border); }
+    .command-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+    .input-ctl, .select-ctl, .btn { background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; font-size: 12px; min-height: 30px; font-family: inherit; }
+    .input-ctl { flex: 1 1 180px; font-family: var(--font-mono); }
+    .btn { cursor: pointer; }
+    .btn.primary { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .btn:hover, .select-ctl:hover { border-color: var(--accent); }
+    .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 7px; padding: 10px 14px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
+    .card-k { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .card-v { font-family: var(--font-mono); font-size: 15px; font-weight: 650; margin-top: 2px; }
+    .card-v.ok { color: var(--ok); }
+    .card-v.warn { color: var(--warn); }
+    .card-v.danger { color: var(--danger); }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr); gap: 12px; padding: 12px 14px 14px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .pane { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+    .pane-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 11px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+    .pane-head h2, .pane-head h3 { margin: 0; font-size: 12.5px; font-weight: 600; }
+    .stage { padding: 10px; min-height: 340px; display: flex; justify-content: center; align-items: flex-start; overflow: auto; }
+    .frame { position: relative; width: 100%; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--bg); }
+    .frame img { display: block; width: 100%; height: auto; }
+    .overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .box { fill: transparent; stroke: var(--accent); stroke-width: 1.4; cursor: pointer; }
+    .box.flex { stroke: var(--layer); stroke-dasharray: 4 2; }
+    .box.warn { stroke: var(--warn); stroke-width: 2; }
+    .box.danger { stroke: var(--danger); stroke-width: 2.2; }
+    .box:hover, .box.sel { fill: var(--accent-soft); stroke-width: 2.5; }
+    .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 11px; border-top: 1px solid var(--border); background: var(--surface-2); }
+    .foot label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11.5px; }
+    .foot input[type="range"] { accent-color: var(--accent); }
+    .side { display: flex; flex-direction: column; gap: 10px; }
+    .list { max-height: 190px; overflow: auto; padding: 8px 10px; display: grid; gap: 6px; font-family: var(--font-mono); font-size: 11px; }
+    .row { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; background: var(--surface-2); }
+    .tag { display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 10px; background: var(--accent-soft); color: var(--accent); margin-right: 5px; }
+    .tag.danger { color: var(--danger); }
+    .empty { color: var(--muted); text-align: center; padding: 14px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>AGY CDP Visual X-Ray Debugger</h1>
+    </div>
+    <nav aria-label="Theme and viewport controls">
+      <button type="button" class="btn" data-vp="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" class="btn" data-vp="compact" aria-pressed="false">Compact</button>
+      <button type="button" class="btn" data-action="theme" aria-label="Toggle color theme">Theme</button>
+      <span class="badge" data-role="status">MCP Ready</span>
+    </nav>
+  </header>
+
+  <section class="command-bar" aria-label="Live CDP commands">
+    <input type="url" class="input-ctl" data-ctl="url" value="http://127.0.0.1:3000" aria-label="Target URL to inspect">
+    <input type="text" class="input-ctl" data-ctl="selector" value="button" aria-label="Click selector for mutation trace">
+    <button type="button" class="btn primary" data-action="xray">Run cdp_xray_url</button>
+    <button type="button" class="btn" data-action="trace">Run cdp_trace_interaction</button>
+    <select class="select-ctl" data-ctl="filter" aria-label="Bounding box overlay filter">
+      <option value="all">Overlay: All</option>
+      <option value="issues">Overlay: Issues</option>
+      <option value="flex">Overlay: Flex/Grid</option>
+      <option value="off">Overlay: Off</option>
+    </select>
+  </section>
+
+  <section class="metrics" aria-label="CDP performance metrics" data-role="metrics"></section>
+
+  <main class="grid">
+    <section class="pane" aria-label="Screenshot and X-Ray canvas">
+      <div class="pane-head">
+        <h2>CDP Screenshot &amp; Bounding-Box X-Ray</h2>
+        <span class="badge" data-role="box-badge">0 boxes</span>
+      </div>
+      <div class="stage">
+        <div class="frame">
+          <img alt="Real Chrome DevTools Protocol screenshot" data-role="img" hidden>
+          <svg class="overlay" data-role="svg" role="img" aria-label="CDP element bounding boxes"></svg>
+          <div class="empty" data-role="empty">Run cdp_xray_url or cdp_trace_interaction to render a real CDP screenshot and X-Ray overlay.</div>
+        </div>
+      </div>
+      <div class="foot">
+        <label>Z-Index &ge; <strong data-role="z-val">0</strong>
+          <input type="range" min="0" max="50" value="0" data-ctl="z-slice" aria-label="Z-index layer slicer">
+        </label>
+        <label>Snapshot <strong data-role="snap-idx">1/1</strong>
+          <input type="range" min="0" max="0" value="0" data-ctl="scrubber" aria-label="Snapshot history scrubber">
+        </label>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="pane" aria-label="Selected element telemetry">
+        <div class="pane-head">
+          <h3>Element Inspector</h3>
+          <span class="badge" data-role="el-tag">none</span>
+        </div>
+        <div class="list" data-role="inspector">
+          <div class="empty">Select any X-Ray box to view selector, geometry, z-index, and WCAG contrast.</div>
+        </div>
+      </section>
+      <section class="pane" aria-label="DOM mutation trace">
+        <div class="pane-head">
+          <h3>DOM Mutations &amp; Shifts</h3>
+          <span class="badge" data-role="mut-badge">0</span>
+        </div>
+        <div class="list" data-role="mutations">
+          <div class="empty">No mutations recorded yet.</div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      var SVG_NS = "http://www.w3.org/2000/svg";
+      var rpcSeq = 1;
+      var pending = {};
+      var state = { snapshots: [], idx: 0, vp: "desktop", filter: "all", minZ: 0, selId: null };
+      var q = function (s) { return document.querySelector(s); };
+      var clr = function (n) { while (n.firstChild) n.removeChild(n.firstChild); };
+      var mk = function (t, c, txt) { var n = document.createElement(t); if (c) n.className = c; if (txt !== undefined) n.textContent = String(txt); return n; };
+
+      function setStatus(txt) { q('[data-role="status"]').textContent = txt; }
+
+      function callMcpTool(name, args) {
+        setStatus("Running " + name + "...");
+        var id = rpcSeq++;
+        var req = { jsonrpc: "2.0", id: id, method: "tools/call", params: { name: name, arguments: args } };
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(req, "*");
+          return new Promise(function (resolve, reject) { pending[id] = { resolve: resolve, reject: reject }; });
+        }
+        setStatus("Standalone mode (open in Antigravity MCP App host)");
+        return Promise.resolve(null);
+      }
+
+      function ingestPayload(raw) {
+        if (!raw) return;
+        var data = raw;
+        if (raw.content && Array.isArray(raw.content) && raw.content[0] && raw.content[0].text) {
+          try { data = JSON.parse(raw.content[0].text); } catch (e) { return; }
+        }
+        var snap = data.snapshot || data.trace || data.comparison || data;
+        if (snap && snap.id) {
+          state.snapshots.unshift(snap);
+          state.idx = 0;
+          state.selId = null;
+          setStatus("Captured " + snap.id);
+          render();
+        }
+      }
+
+      window.addEventListener("message", function (ev) {
+        var msg = ev.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.id && pending[msg.id]) {
+          var p = pending[msg.id];
+          delete pending[msg.id];
+          if (msg.error) { setStatus("Error: " + msg.error.message); p.reject(msg.error); }
+          else { ingestPayload(msg.result); p.resolve(msg.result); }
+        } else if (msg.method === "ui/notifications/tool-result" && msg.params) {
+          ingestPayload(msg.params);
+        }
+      });
+
+      function activeCap(snap) {
+        if (!snap) return null;
+        if (snap.kind === "inspect") return state.vp === "compact" && snap.compact ? snap.compact : snap.desktop;
+        if (snap.kind === "trace") {
+          var after = state.vp !== "compact";
+          return { width: 1280, height: 800, screenshotBase64: after ? snap.afterScreenshotBase64 : snap.beforeScreenshotBase64, xRayBoxes: after ? (snap.afterXRayBoxes || []) : (snap.beforeXRayBoxes || []), audit: { overflowOffenders: 0, smallHitTargets: 0, lowContrastRisks: 0, maxZIndex: 10 } };
+        }
+        return null;
+      }
+
+      function renderInspector(box) {
+        var boxEl = q('[data-role="inspector"]'), tag = q('[data-role="el-tag"]');
+        clr(boxEl);
+        if (!box) { tag.textContent = "none"; boxEl.appendChild(mk("div", "empty", "Select an X-Ray box to inspect computed styles.")); return; }
+        tag.textContent = "<" + box.tag + ">";
+        [
+          "Selector: " + box.selector,
+          "Box: " + box.x + "," + box.y + " " + box.width + "x" + box.height + "px",
+          "z-index: " + box.zIndex + " | " + box.display,
+          "Contrast: " + (box.contrastRatio !== null ? box.contrastRatio + ":1" : "n/a")
+        ].forEach(function (line) { boxEl.appendChild(mk("div", "row", line)); });
+      }
+
+      function render() {
+        var snap = state.snapshots[state.idx] || null;
+        var cap = activeCap(snap);
+        var m = snap && (snap.metrics || snap.afterMetrics || snap.metricsB);
+        var a = cap && cap.audit ? cap.audit : { overflowOffenders: 0, smallHitTargets: 0, lowContrastRisks: 0 };
+
+        var mWrap = q('[data-role="metrics"]');
+        clr(mWrap);
+        [
+          ["Nodes", m ? m.nodes : 0, ""],
+          ["Layouts", m ? m.layoutCount : 0, ""],
+          ["Styles", m ? m.recalcStyleCount : 0, ""],
+          ["Heap MB", m ? (m.jsHeapUsedSize / 1048576).toFixed(2) : "0.00", ""],
+          ["Overflow", a.overflowOffenders || 0, a.overflowOffenders > 0 ? "danger" : "ok"],
+          ["Small Hits", a.smallHitTargets || 0, a.smallHitTargets > 0 ? "warn" : "ok"]
+        ].forEach(function (c) {
+          var card = mk("div", "card");
+          card.appendChild(mk("div", "card-k", c[0]));
+          card.appendChild(mk("div", "card-v " + c[2], c[1]));
+          mWrap.appendChild(card);
+        });
+
+        var img = q('[data-role="img"]'), svg = q('[data-role="svg"]'), empty = q('[data-role="empty"]');
+        clr(svg);
+        if (!cap || !cap.screenshotBase64 || cap.screenshotBase64.indexOf("[omitted") === 0) {
+          img.hidden = true; empty.hidden = false; q('[data-role="box-badge"]').textContent = "0 boxes";
+        } else {
+          empty.hidden = true; img.hidden = false;
+          img.src = "data:image/png;base64," + cap.screenshotBase64;
+          svg.setAttribute("viewBox", "0 0 " + cap.width + " " + cap.height);
+          var boxes = (cap.xRayBoxes || []).filter(function (b) {
+            if (state.filter === "off" || b.zIndex < state.minZ) return false;
+            if (state.filter === "issues") return b.overflowX || b.clipped || b.smallHitTarget || b.lowContrast;
+            if (state.filter === "flex") return b.isFlexOrGrid;
+            return true;
+          });
+          q('[data-role="box-badge"]').textContent = boxes.length + " boxes";
+          boxes.forEach(function (b) {
+            var r = document.createElementNS(SVG_NS, "rect");
+            r.setAttribute("x", String(b.x)); r.setAttribute("y", String(b.y));
+            r.setAttribute("width", String(Math.max(1, b.width))); r.setAttribute("height", String(Math.max(1, b.height)));
+            r.setAttribute("class", "box" + (b.overflowX || b.clipped ? " danger" : (b.smallHitTarget || b.lowContrast ? " warn" : (b.isFlexOrGrid ? " flex" : ""))) + (b.id === state.selId ? " sel" : ""));
+            r.addEventListener("click", function () { state.selId = b.id; renderInspector(b); render(); });
+            svg.appendChild(r);
+          });
+        }
+
+        var mutWrap = q('[data-role="mutations"]');
+        clr(mutWrap);
+        var muts = snap && Array.isArray(snap.mutations) ? snap.mutations : [];
+        var shifts = snap && Array.isArray(snap.layoutShifts) ? snap.layoutShifts : [];
+        q('[data-role="mut-badge"]').textContent = String(muts.length + shifts.length);
+        if (muts.length > 0) {
+          muts.slice(0, 25).forEach(function (mt) {
+            var row = mk("div", "row");
+            row.appendChild(mk("span", "tag", mt.type));
+            row.appendChild(document.createTextNode(mt.targetSelector + " (+" + mt.addedNodes + "/-" + mt.removedNodes + ")"));
+            mutWrap.appendChild(row);
+          });
+        } else if (shifts.length > 0) {
+          shifts.slice(0, 25).forEach(function (sh) {
+            var row = mk("div", "row");
+            row.appendChild(mk("span", "tag danger", sh.shiftMagnitude + "px"));
+            row.appendChild(document.createTextNode(sh.selector));
+            mutWrap.appendChild(row);
+          });
+        } else { mutWrap.appendChild(mk("div", "empty", "No mutations or layout shifts recorded.")); }
+
+        var scrub = q('[data-ctl="scrubber"]');
+        scrub.max = String(Math.max(0, state.snapshots.length - 1));
+        scrub.value = String(state.idx);
+        q('[data-role="snap-idx"]').textContent = (state.idx + 1) + "/" + Math.max(1, state.snapshots.length);
+        q('[data-role="z-val"]').textContent = String(state.minZ);
+      }
+
+      q('[data-action="xray"]').addEventListener("click", function () {
+        callMcpTool("cdp_xray_url", { url: q('[data-ctl="url"]').value.trim(), includeCompact: true, includeScreenshots: true });
+      });
+      q('[data-action="trace"]').addEventListener("click", function () {
+        callMcpTool("cdp_trace_interaction", { url: q('[data-ctl="url"]').value.trim(), clickSelector: q('[data-ctl="selector"]').value.trim(), includeScreenshots: true });
+      });
+      document.querySelectorAll("[data-vp]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.vp = b.getAttribute("data-vp") || "desktop";
+          document.querySelectorAll("[data-vp]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+          render();
+        });
+      });
+      q('[data-ctl="filter"]').addEventListener("change", function (e) { state.filter = e.target.value; render(); });
+      q('[data-ctl="z-slice"]').addEventListener("input", function (e) { state.minZ = Number(e.target.value) || 0; render(); });
+      q('[data-ctl="scrubber"]').addEventListener("input", function (e) { state.idx = Number(e.target.value) || 0; render(); });
+      q('[data-action="theme"]').addEventListener("click", function () {
+        var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem("agy-cdp-theme", next); } catch (e) {}
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft" && state.idx > 0) { state.idx -= 1; render(); }
+        else if (e.key === "ArrowRight" && state.idx < state.snapshots.length - 1) { state.idx += 1; render(); }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

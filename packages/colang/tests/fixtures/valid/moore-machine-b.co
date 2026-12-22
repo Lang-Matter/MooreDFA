@@ -1,0 +1,22 @@
+# Moore Machine B (1956 Classic): Q1..Q4 with Moore state outputs lambda(q).
+machine moore_machine_b kind moore:
+  alphabet [0, 1]
+  outputs [0, 1]
+  flow Q4:
+    output 0
+    kind initial
+    match 0 -> Q2
+    match 1 -> Q2
+  flow Q1:
+    output 0
+    match 0 -> Q2
+    match 1 -> Q3
+  flow Q2:
+    output 1
+    kind accept
+    match 0 -> Q1
+    match 1 -> Q3
+  flow Q3:
+    output 0
+    match 0 -> Q1
+    match 1 -> Q2

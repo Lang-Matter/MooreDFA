@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Orchestrators and Backlog">
+  <defs>
+    <linearGradient id="gobpAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A73E8" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+  </defs>
+  <!-- Background rounded badge with ~10% outer margin for crisp contrast on light and dark themes -->
+  <rect x="13" y="13" width="102" height="102" rx="22" fill="#0F172A" fill-opacity="0.92" stroke="url(#gobpAccent)" stroke-width="3.5" />
+  <!-- Tree connectors -->
+  <path d="M50 44 L50 78 M50 61 L69 61 M50 78 L69 78" fill="none" stroke="#60A5FA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Root orchestrator node -->
+  <circle cx="50" cy="39" r="10.5" fill="url(#gobpAccent)" stroke="#E0F2FE" stroke-width="2.5" />
+  <circle cx="50" cy="39" r="3.5" fill="#F8FAFC" />
+  <!-- Child subagent node 1 -->
+  <circle cx="77" cy="61" r="7.5" fill="#2563EB" stroke="#BFDBFE" stroke-width="2.2" />
+  <!-- Child subagent node 2 (running green) -->
+  <circle cx="77" cy="78" r="7.5" fill="#10B981" stroke="#A7F3D0" stroke-width="2.2" />
+  <!-- Backlog prompt note card overlay bottom-left -->
+  <rect x="27" y="83" width="32" height="22" rx="5" fill="#1E293B" stroke="#38BDF8" stroke-width="2.2" />
+  <line x1="33" y1="90" x2="53" y2="90" stroke="#E2E8F0" stroke-width="2.4" stroke-linecap="round" />
+  <line x1="33" y1="97" x2="47" y2="97" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" />
+  <!-- Bracket target glyph top-right -->
+  <path d="M84 31 L79 31 L79 47 L84 47 M96 31 L101 31 L101 47 L96 47" fill="none" stroke="#5EEAD4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="90" cy="39" r="2.6" fill="#5EEAD4" />
+</svg>

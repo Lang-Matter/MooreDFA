@@ -1,0 +1,9 @@
+machine bad_meta kind moore:
+  meta:
+    onEnter: forbidden
+  alphabet [go]
+  outputs [idle]
+  flow IDLE:
+    output idle
+    kind initial
+    match go -> IDLE

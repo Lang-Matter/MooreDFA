@@ -1,0 +1,65 @@
+{
+  "sm": "0.1",
+  "name": "cost-evals-quals-gate",
+  "description": "FinOps batch indexing and API synthesis budget gate: tracks compute USD and latency across states, downgrades model tier or halts on cost_threshold_exceeded, and certifies cost_within_budget.",
+  "machineKind": "moore",
+  "initialState": "BUDGET_INIT",
+  "events": [
+    "dispatch_plan",
+    "cost_within_budget",
+    "cost_threshold_exceeded",
+    "downgrade_tier_applied",
+    "hard_cap_breached",
+    "quals_certified"
+  ],
+  "states": [
+    { "id": "BUDGET_INIT", "kind": "initial", "output": "idle", "label": "Budget Ledger Init" },
+    { "id": "EXECUTE_SLICE", "kind": "normal", "output": "active", "label": "Execute Indexing Slice" },
+    { "id": "EVAL_COST_GATE", "kind": "normal", "output": "paused", "label": "Evaluate Cost & Latency" },
+    { "id": "ECONOMY_DOWNGRADE", "kind": "normal", "output": "pending", "label": "Economy Tier Downgrade" },
+    { "id": "BUDGET_HALTED", "kind": "normal", "output": "blocked", "label": "Budget Cap Halted" },
+    { "id": "QUAL_REPORT_READY", "kind": "normal", "output": "passing", "label": "FinOps Report Ready" },
+    { "id": "CERTIFIED_DONE", "kind": "accept", "output": "done", "label": "Certified Within Budget" }
+  ],
+  "transitions": [
+    { "from": "BUDGET_INIT", "to": "EXECUTE_SLICE", "event": "dispatch_plan", "action": "log" },
+    { "from": "EXECUTE_SLICE", "to": "EVAL_COST_GATE", "event": "cost_within_budget", "action": "trace" },
+    { "from": "EXECUTE_SLICE", "to": "ECONOMY_DOWNGRADE", "event": "cost_threshold_exceeded", "action": "breakpoint" },
+    { "from": "ECONOMY_DOWNGRADE", "to": "EVAL_COST_GATE", "event": "downgrade_tier_applied", "action": "trace" },
+    { "from": "ECONOMY_DOWNGRADE", "to": "BUDGET_HALTED", "event": "hard_cap_breached", "action": "log" },
+    { "from": "EVAL_COST_GATE", "to": "QUAL_REPORT_READY", "event": "cost_within_budget", "action": "log" },
+    { "from": "EVAL_COST_GATE", "to": "BUDGET_HALTED", "event": "hard_cap_breached", "action": "breakpoint" },
+    { "from": "QUAL_REPORT_READY", "to": "CERTIFIED_DONE", "event": "quals_certified", "action": "log" }
+  ],
+  "extensions": {
+    "moore": {
+      "thread": { "id": "finops-batch", "linkedProjects": ["search-indexer", "api-service"] },
+      "session": {
+        "id": "finops-orchestrator",
+        "depth": 0,
+        "isOrchestrator": true,
+        "harness": "antigravity",
+        "stealth": false,
+        "subagents": [
+          { "role": "cost-auditor", "depth": 1, "trigger": "dispatch_plan", "harness": "antigravity" },
+          { "role": "economy-worker", "depth": 2, "trigger": "cost_threshold_exceeded", "harness": "claude" }
+        ]
+      },
+      "targets": ["antigravity", "claude", "codex", "opencode"],
+      "stateMeta": {
+        "BUDGET_INIT": { "runtimeKind": "initial", "breakpointTools": [], "costUsd": 0.005, "latencyMs": 50 },
+        "EXECUTE_SLICE": { "runtimeKind": "normal", "breakpointTools": [], "costUsd": 0.065, "latencyMs": 620 },
+        "EVAL_COST_GATE": { "runtimeKind": "gate", "breakpointTools": ["Bash", "Task"], "costUsd": 0.015, "latencyMs": 140 },
+        "ECONOMY_DOWNGRADE": { "runtimeKind": "gate", "breakpointTools": ["Task"], "costUsd": 0.02, "latencyMs": 200 },
+        "BUDGET_HALTED": { "runtimeKind": "error", "breakpointTools": ["Bash", "Edit", "Write", "Task"], "pauseAction": "deny", "costUsd": 0.0, "latencyMs": 30 },
+        "QUAL_REPORT_READY": { "runtimeKind": "normal", "breakpointTools": [], "costUsd": 0.01, "latencyMs": 110 },
+        "CERTIFIED_DONE": { "runtimeKind": "accept", "breakpointTools": [], "costUsd": 0.005, "latencyMs": 40 }
+      },
+      "quals": [
+        { "id": "cost", "maxCostUsd": 0.15 },
+        { "id": "time-to-delivery", "maxMs": 2500 },
+        { "id": "objective-quality", "minScore": 0.90 }
+      ]
+    }
+  }
+}

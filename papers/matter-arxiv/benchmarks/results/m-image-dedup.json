@@ -1,0 +1,383 @@
+{
+  "id": "M-IMAGE-DEDUP",
+  "title": "SQLite byte footprint across 1/10/50/100 State Images per machine with config-layer deduplication",
+  "status": "measured",
+  "ok": true,
+  "environment": {
+    "date": "2026-12-21T18:35:48.839Z",
+    "commitSha": "142709fceba5529fc44c56e399d590d32afb30f1",
+    "branch": "dev-feat-arxiv-whitepaper-matter",
+    "bunVersion": "1.5.0",
+    "platform": "linux",
+    "arch": "x64",
+    "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+    "osVersion": "#1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026",
+    "cpuModel": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "cpuCount": 8,
+    "totalMemoryBytes": 10430869504,
+    "hostname": "dev-win"
+  },
+  "protocol": {
+    "implementation": "Real bun:sqlite SQLite file DB shared by AutomatonDebuggerStore and StateImageStore (same shared-connection pattern as packages/debugger/debugger-service/server.ts), temporary directory per image count.",
+    "machine": "4-state Structured Moore Machine (Q1 initial -> Q2 -> Q3 gate with Bash breakpoint tool -> Q4 accept -> Q1) stepped once per image to create distinct state/frames layers while keeping the config layer constant.",
+    "imageCounts": [
+      1,
+      10,
+      50,
+      100
+    ],
+    "dbMeasurement": "PRAGMA wal_checkpoint(TRUNCATE) before PRAGMA page_size * PRAGMA page_count; file and sidecar sizes from fs.statSync; baseline measured after schema + automaton compilation and before any images.",
+    "assertions": "Every createImage returns created=true with a distinct imageId; a repeat createImage returns created=false; all images share one config layer digest; first and last images pass inspectImage verification."
+  },
+  "points": [
+    {
+      "imagesPerMachine": 1,
+      "baseline": {
+        "pageSize": 4096,
+        "pageCount": 15,
+        "dbBytes": 61440,
+        "fileBytes": 61440,
+        "walBytes": 0,
+        "shmBytes": 32768,
+        "totalFilesystemBytes": 94208,
+        "stateImages": {
+          "rows": 0,
+          "logicalLayerBytes": 0,
+          "manifestJsonBytes": 0,
+          "automatonJsonBytes": 0,
+          "framesJsonBytes": 0
+        },
+        "layers": {
+          "rows": 0,
+          "contentBytes": 0,
+          "byKind": {},
+          "distinctConfigDigests": 0
+        }
+      },
+      "final": {
+        "pageSize": 4096,
+        "pageCount": 15,
+        "dbBytes": 61440,
+        "fileBytes": 61440,
+        "walBytes": 0,
+        "shmBytes": 32768,
+        "totalFilesystemBytes": 94208,
+        "stateImages": {
+          "rows": 1,
+          "logicalLayerBytes": 1666,
+          "manifestJsonBytes": 724,
+          "automatonJsonBytes": 1555,
+          "framesJsonBytes": 217
+        },
+        "layers": {
+          "rows": 3,
+          "contentBytes": 1666,
+          "byKind": {
+            "config": {
+              "rows": 1,
+              "contentBytes": 1399
+            },
+            "frames": {
+              "rows": 1,
+              "contentBytes": 217
+            },
+            "state": {
+              "rows": 1,
+              "contentBytes": 50
+            }
+          },
+          "distinctConfigDigests": 1
+        }
+      },
+      "deltaDbBytes": 0,
+      "dbBytesPerImage": 61440,
+      "deltaBytesPerImage": 0,
+      "allImagesCreatedDistinct": true,
+      "listedImageCount": 1,
+      "duplicateCreateReturnedCreatedFalse": true,
+      "allConfigDigestsShared": true,
+      "distinctConfigDigests": 1,
+      "uniqueStateLayerDigests": 1,
+      "uniqueFramesLayerDigests": 1,
+      "allInspectedVerified": true,
+      "layerDeduplication": {
+        "naiveConfigLayerBytes": 1399,
+        "storedConfigLayerBytes": 1399,
+        "configSavingsBytes": 0,
+        "configSavingsFractionOfNaiveConfig": 0,
+        "naiveAllLayerBytes": 1666,
+        "storedUniqueLayerBytes": 1666,
+        "allLayerSavingsBytes": 0,
+        "allLayerSavingsFractionOfNaiveLayers": 0,
+        "storedLayerTableContentBytes": 1666,
+        "stateImagesMetadataJsonBytes": 2496
+      }
+    },
+    {
+      "imagesPerMachine": 10,
+      "baseline": {
+        "pageSize": 4096,
+        "pageCount": 15,
+        "dbBytes": 61440,
+        "fileBytes": 61440,
+        "walBytes": 0,
+        "shmBytes": 32768,
+        "totalFilesystemBytes": 94208,
+        "stateImages": {
+          "rows": 0,
+          "logicalLayerBytes": 0,
+          "manifestJsonBytes": 0,
+          "automatonJsonBytes": 0,
+          "framesJsonBytes": 0
+        },
+        "layers": {
+          "rows": 0,
+          "contentBytes": 0,
+          "byKind": {},
+          "distinctConfigDigests": 0
+        }
+      },
+      "final": {
+        "pageSize": 4096,
+        "pageCount": 31,
+        "dbBytes": 126976,
+        "fileBytes": 126976,
+        "walBytes": 0,
+        "shmBytes": 32768,
+        "totalFilesystemBytes": 159744,
+        "stateImages": {
+          "rows": 10,
+          "logicalLayerBytes": 26330,
+          "manifestJsonBytes": 7248,
+          "automatonJsonBytes": 15551,
+          "framesJsonBytes": 11839
+        },
+        "layers": {
+          "rows": 21,
+          "contentBytes": 13739,
+          "byKind": {
+            "config": {
+              "rows": 1,
+              "contentBytes": 1399
+            },
+            "frames": {
+              "rows": 10,
+              "contentBytes": 11839
+            },
+            "state": {
+              "rows": 10,
+              "contentBytes": 501
+            }
+          },
+          "distinctConfigDigests": 1
+        }
+      },
+      "deltaDbBytes": 65536,
+      "dbBytesPerImage": 12697.6,
+      "deltaBytesPerImage": 6553.6,
+      "allImagesCreatedDistinct": true,
+      "listedImageCount": 10,
+      "duplicateCreateReturnedCreatedFalse": true,
+      "allConfigDigestsShared": true,
+      "distinctConfigDigests": 1,
+      "uniqueStateLayerDigests": 10,
+      "uniqueFramesLayerDigests": 10,
+      "allInspectedVerified": true,
+      "layerDeduplication": {
+        "naiveConfigLayerBytes": 13990,
+        "storedConfigLayerBytes": 1399,
+        "configSavingsBytes": 12591,
+        "configSavingsFractionOfNaiveConfig": 0.9,
+        "naiveAllLayerBytes": 26330,
+        "storedUniqueLayerBytes": 13739,
+        "allLayerSavingsBytes": 12591,
+        "allLayerSavingsFractionOfNaiveLayers": 0.47819977212305353,
+        "storedLayerTableContentBytes": 13739,
+        "stateImagesMetadataJsonBytes": 34638
+      }
+    },
+    {
+      "imagesPerMachine": 50,
+      "baseline": {
+        "pageSize": 4096,
+        "pageCount": 15,
+        "dbBytes": 61440,
+        "fileBytes": 61440,
+        "walBytes": 0,
+        "shmBytes": 32768,
+        "totalFilesystemBytes": 94208,
+        "stateImages": {
+          "rows": 0,
+          "logicalLayerBytes": 0,
+          "manifestJsonBytes": 0,
+          "automatonJsonBytes": 0,
+          "framesJsonBytes": 0
+        },
+        "layers": {
+          "rows": 0,
+          "contentBytes": 0,
+          "byKind": {},
+          "distinctConfigDigests": 0
+        }
+      },
+      "final": {
+        "pageSize": 4096,
+        "pageCount": 201,
+        "dbBytes": 823296,
+        "fileBytes": 823296,
+        "walBytes": 0,
+        "shmBytes": 32768,
+        "totalFilesystemBytes": 856064,
+        "stateImages": {
+          "rows": 50,
+          "logicalLayerBytes": 347540,
+          "manifestJsonBytes": 36332,
+          "automatonJsonBytes": 77791,
+          "framesJsonBytes": 275049
+        },
+        "layers": {
+          "rows": 101,
+          "contentBytes": 278989,
+          "byKind": {
+            "config": {
+              "rows": 1,
+              "contentBytes": 1399
+            },
+            "frames": {
+              "rows": 50,
+              "contentBytes": 275049
+            },
+            "state": {
+              "rows": 50,
+              "contentBytes": 2541
+            }
+          },
+          "distinctConfigDigests": 1
+        }
+      },
+      "deltaDbBytes": 761856,
+      "dbBytesPerImage": 16465.92,
+      "deltaBytesPerImage": 15237.12,
+      "allImagesCreatedDistinct": true,
+      "listedImageCount": 50,
+      "duplicateCreateReturnedCreatedFalse": true,
+      "allConfigDigestsShared": true,
+      "distinctConfigDigests": 1,
+      "uniqueStateLayerDigests": 50,
+      "uniqueFramesLayerDigests": 50,
+      "allInspectedVerified": true,
+      "layerDeduplication": {
+        "naiveConfigLayerBytes": 69950,
+        "storedConfigLayerBytes": 1399,
+        "configSavingsBytes": 68551,
+        "configSavingsFractionOfNaiveConfig": 0.98,
+        "naiveAllLayerBytes": 347540,
+        "storedUniqueLayerBytes": 278989,
+        "allLayerSavingsBytes": 68551,
+        "allLayerSavingsFractionOfNaiveLayers": 0.19724636013120792,
+        "storedLayerTableContentBytes": 278989,
+        "stateImagesMetadataJsonBytes": 389172
+      }
+    },
+    {
+      "imagesPerMachine": 100,
+      "baseline": {
+        "pageSize": 4096,
+        "pageCount": 15,
+        "dbBytes": 61440,
+        "fileBytes": 61440,
+        "walBytes": 0,
+        "shmBytes": 32768,
+        "totalFilesystemBytes": 94208,
+        "stateImages": {
+          "rows": 0,
+          "logicalLayerBytes": 0,
+          "manifestJsonBytes": 0,
+          "automatonJsonBytes": 0,
+          "framesJsonBytes": 0
+        },
+        "layers": {
+          "rows": 0,
+          "contentBytes": 0,
+          "byKind": {},
+          "distinctConfigDigests": 0
+        }
+      },
+      "final": {
+        "pageSize": 4096,
+        "pageCount": 656,
+        "dbBytes": 2686976,
+        "fileBytes": 2686976,
+        "walBytes": 0,
+        "shmBytes": 32768,
+        "totalFilesystemBytes": 2719744,
+        "stateImages": {
+          "rows": 100,
+          "logicalLayerBytes": 1235054,
+          "manifestJsonBytes": 72734,
+          "automatonJsonBytes": 155592,
+          "framesJsonBytes": 1090062
+        },
+        "layers": {
+          "rows": 201,
+          "contentBytes": 1096553,
+          "byKind": {
+            "config": {
+              "rows": 1,
+              "contentBytes": 1399
+            },
+            "frames": {
+              "rows": 100,
+              "contentBytes": 1090062
+            },
+            "state": {
+              "rows": 100,
+              "contentBytes": 5092
+            }
+          },
+          "distinctConfigDigests": 1
+        }
+      },
+      "deltaDbBytes": 2625536,
+      "dbBytesPerImage": 26869.76,
+      "deltaBytesPerImage": 26255.36,
+      "allImagesCreatedDistinct": true,
+      "listedImageCount": 100,
+      "duplicateCreateReturnedCreatedFalse": true,
+      "allConfigDigestsShared": true,
+      "distinctConfigDigests": 1,
+      "uniqueStateLayerDigests": 100,
+      "uniqueFramesLayerDigests": 100,
+      "allInspectedVerified": true,
+      "layerDeduplication": {
+        "naiveConfigLayerBytes": 139900,
+        "storedConfigLayerBytes": 1399,
+        "configSavingsBytes": 138501,
+        "configSavingsFractionOfNaiveConfig": 0.99,
+        "naiveAllLayerBytes": 1235054,
+        "storedUniqueLayerBytes": 1096553,
+        "allLayerSavingsBytes": 138501,
+        "allLayerSavingsFractionOfNaiveLayers": 0.11214165534462461,
+        "storedLayerTableContentBytes": 1096553,
+        "stateImagesMetadataJsonBytes": 1318388
+      }
+    }
+  ],
+  "summary": {
+    "maxImagesPerMachine": 100,
+    "allOk": true,
+    "hundredImageConfigLayer": {
+      "distinctConfigDigests": 1,
+      "naiveConfigLayerBytes": 139900,
+      "storedConfigLayerBytes": 1399,
+      "configSavingsBytes": 138501,
+      "finalDbBytes": 2686976,
+      "dbBytesPerImage": 26869.76
+    }
+  },
+  "caveats": [
+    "SQLite page allocation means the 1-image delta over baseline can be zero even though image/layer rows exist; report both total dbBytes and baseline delta.",
+    "Only state_image_layers rows are content-addressed/deduplicated; each state_images row still stores manifest_json, automaton_json, and full frames_json, so total DB bytes grow with frames and are dominated by per-image metadata/frames JSON at 50-100 images.",
+    "Frames_json length grows with step count because each image snapshots all frames up to that step; this reflects the current StateImageStore schema and is not corrected by config-layer deduplication."
+  ]
+}
